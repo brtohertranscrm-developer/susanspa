@@ -1,14 +1,13 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, MessageCircle, Send, X } from 'lucide-react';
-import type { InquiryReceipt, InquirySubmission } from '@susan/contracts';
+import { Send, X } from 'lucide-react';
+import type { InquirySubmission } from '@susan/contracts';
 import { roomCategoryLabel } from '@/lib/room-display';
 import { useSiteConfig } from '@/components/global/SiteConfigProvider';
 import { useCatalog, useFormText, type SiteCatalog } from '@/components/global/SiteContentProvider';
-import { TemplateText } from '@/components/ui/TemplateText';
-import { fillTemplate } from '@susan/contracts/content';
 import { getDefaultStayDates } from '@/lib/dates';
+import { inquiryWhatsAppUrl } from '@/lib/inquiry-whatsapp';
 
 type InquiryType = Exclude<InquirySubmission['type'], 'general'>;
 
@@ -57,7 +56,6 @@ const ReservationModalContent: React.FC<ReservationModalProps> = ({
   const [treatmentPreference, setTreatmentPreference] = useState('');
   const [specialRequests, setSpecialRequests] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [receipt, setReceipt] = useState<InquiryReceipt | null>(null);
   const [submitError, setSubmitError] = useState('');
 
   useEffect(() => {
@@ -124,16 +122,10 @@ const ReservationModalContent: React.FC<ReservationModalProps> = ({
     };
 
     try {
-      const response = await fetch('/api/inquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const body = (await response.json()) as InquiryReceipt | { error?: string };
-      if (!response.ok || !('id' in body)) {
-        throw new Error('error' in body ? body.error : text.errorMessage);
+      if (inquiryType === 'room' && checkOut <= checkIn) {
+        throw new Error('Tanggal check-out harus setelah check-in.');
       }
-      setReceipt(body);
+      window.location.assign(inquiryWhatsAppUrl(site.contact.whatsapp, payload));
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : text.errorMessage);
     } finally {
@@ -162,45 +154,7 @@ const ReservationModalContent: React.FC<ReservationModalProps> = ({
           <X className="w-6 h-6" />
         </button>
 
-        {receipt ? (
-          <div className="py-12 text-center space-y-6">
-            <CheckCircle2 className="w-14 h-14 text-champagne mx-auto" />
-            <div className="space-y-2">
-              <h3 id="reservation-dialog-title" className="font-serif text-2xl sm:text-3xl text-ivory font-normal">
-                {text.successTitle}
-              </h3>
-              <p className="text-sm text-ivory/80 max-w-md mx-auto leading-relaxed">
-                <TemplateText
-                  template={text.successGreeting}
-                  values={{
-                    nama: <strong className="text-champagne font-semibold">{fullName}</strong>,
-                    kode: <span className="font-mono text-champagne">{receipt.id.slice(0, 8).toUpperCase()}</span>,
-                  }}
-                />
-              </p>
-              <p className="text-xs text-ivory/65 max-w-md mx-auto">
-                {text.successBody}
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-              <a
-                href={`https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(fillTemplate(text.whatsappMessage, { kode: receipt.id.slice(0, 8).toUpperCase(), nama: fullName }))}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto bg-[#25D366] hover:bg-[#20ba5a] text-white px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
-              >
-                <MessageCircle className="w-4 h-4" /> {text.whatsappButton}
-              </a>
-              <button
-                onClick={onClose}
-                className="w-full sm:w-auto border border-champagne/40 hover:bg-forest text-champagne px-6 py-3 rounded-full text-xs uppercase tracking-wider transition-colors"
-              >
-                {text.closeButton}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-6">
+        <div className="space-y-6">
             <div>
               <span className="text-[11px] uppercase tracking-[0.2em] text-champagne font-bold">{text.eyebrow}</span>
               <h3 id="reservation-dialog-title" className="font-serif text-2xl sm:text-3xl text-ivory mt-1 font-normal">
@@ -394,13 +348,13 @@ const ReservationModalContent: React.FC<ReservationModalProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-champagne hover:bg-champagne-light disabled:opacity-60 text-forest-deep py-3.5 rounded-full font-bold uppercase tracking-[0.18em] text-xs flex items-center justify-center gap-2 transition-colors shadow-md"
+                className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light disabled:opacity-60 text-forest-deep py-3.5 rounded-full font-bold uppercase tracking-[0.18em] text-xs flex items-center justify-center gap-2 transition-colors shadow-md"
               >
-                <Send className="w-4 h-4" /> {isSubmitting ? text.submittingLabel : text.submitLabel}
+                <Send className="w-4 h-4" /> {isSubmitting ? text.submittingLabel : 'Lanjut ke WhatsApp'}
               </button>
+              <p className="text-xs text-ivory/75 text-center">Pesan belum terkirim. Periksa dan kirim pesan di WhatsApp.</p>
             </form>
           </div>
-        )}
       </div>
     </div>
   );

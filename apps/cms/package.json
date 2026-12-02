@@ -13,6 +13,7 @@
     "media:reconcile": "TSX_TSCONFIG_PATH=tsconfig.json node --import tsx scripts/reconcile-media.ts",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:integration": "TSX_TSCONFIG_PATH=tsconfig.json node --import tsx --test tests/integration.test.ts",
+    "test:local-media": "TSX_TSCONFIG_PATH=tsconfig.json node --import tsx --test tests/local-media.integration.test.ts",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload"

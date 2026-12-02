@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:rooms": "node --conditions=import --import tsx --test tests/room-catalog.test.ts",
+    "test:inquiry": "node --conditions=import --import tsx --test tests/inquiry-whatsapp.test.ts",
     "test:richtext": "node --import tsx --test tests/rich-text.test.tsx",
     "test:booking": "TSX_TSCONFIG_PATH=tsconfig.json node --conditions=import --import tsx --test tests/booking-links.test.tsx",
     "test:cms": "TSX_TSCONFIG_PATH=tsconfig.json node --conditions=react-server --conditions=import --import tsx --test tests/cms-media.test.ts tests/cms.test.ts"

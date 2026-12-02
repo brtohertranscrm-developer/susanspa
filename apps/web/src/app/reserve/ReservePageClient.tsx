@@ -6,7 +6,6 @@ import Image from 'next/image';
 import {
   Calendar,
   Users,
-  CheckCircle2,
   MessageCircle,
   Phone,
   ShieldCheck,
@@ -20,9 +19,8 @@ import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
 import { getDefaultStayDates } from '@/lib/dates';
 import { useSiteConfig } from '@/components/global/SiteConfigProvider';
 import { roomCapacity } from '@/lib/room-display';
-import type { InquiryReceipt } from '@susan/contracts';
+import { inquiryWhatsAppUrl } from '@/lib/inquiry-whatsapp';
 import { fillTemplate, type PageContent, type reservePage } from '@susan/contracts/content';
-import { TemplateText } from '@/components/ui/TemplateText';
 import type { Room } from '@/types';
 
 type ServiceType = 'room' | 'spa' | 'wedding';
@@ -41,12 +39,9 @@ export default function ReservePageClient({ rooms, content }: { rooms: Room[]; c
   const [targetDate, setTargetDate] = useState('');
   const [specialRequests, setSpecialRequests] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [receipt, setReceipt] = useState<InquiryReceipt | null>(null);
   const [submitError, setSubmitError] = useState('');
 
   const labels = content.formLabels;
-  const serviceLabels = { room: labels.typeRoom, spa: labels.typeSpa, wedding: labels.typeWedding };
-  const referenceCode = receipt ? receipt.id.slice(0, 8).toUpperCase() : '';
 
   const currentRoom = useMemo(() => {
     return rooms.find((r) => r.slug === selectedRoom) || rooms[0];
@@ -62,24 +57,18 @@ export default function ReservePageClient({ rooms, content }: { rooms: Room[]; c
       fullName,
       email,
       phone,
-      specialRequests,
+      notes: specialRequests || undefined,
+      source: 'reserve-page',
       ...(serviceType === 'room'
         ? { checkIn, checkOut, guests, roomSlug: selectedRoom }
-        : { targetDate }),
+        : { targetDate: targetDate || undefined }),
     };
 
     try {
-      const res = await fetch('/api/inquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      const body = (await res.json()) as InquiryReceipt | { error?: string };
-      if (!res.ok || !('id' in body)) {
-        throw new Error('error' in body ? body.error : labels.errorMessage);
+      if (serviceType === 'room' && checkOut <= checkIn) {
+        throw new Error('Tanggal check-out harus setelah check-in.');
       }
-      setReceipt(body);
+      window.location.assign(inquiryWhatsAppUrl(site.contact.whatsapp, payload));
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : labels.errorMessage);
     } finally {
@@ -111,79 +100,7 @@ export default function ReservePageClient({ rooms, content }: { rooms: Room[]; c
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Left Column: Form / Confirmation (7 cols) */}
           <div className="lg:col-span-7 bg-white border border-stone-200/90 rounded-3xl p-6 sm:p-10 shadow-xl">
-            {receipt ? (
-              <div className="py-8 text-center space-y-6">
-                <div className="w-16 h-16 rounded-full bg-forest-deep text-champagne flex items-center justify-center mx-auto border border-champagne/30">
-                  <CheckCircle2 className="w-10 h-10" />
-                </div>
-                <div className="space-y-2">
-                  <h2 className="font-serif text-2xl sm:text-3xl text-forest-deep">
-                    {content.successTitle}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-stone-600 max-w-md mx-auto leading-relaxed">
-                    <TemplateText
-                      template={content.successBody}
-                      values={{
-                        nama: <strong className="text-forest-deep">{fullName}</strong>,
-                        kode: <span className="font-mono font-bold text-terracotta">{referenceCode}</span>,
-                      }}
-                    />
-                  </p>
-                </div>
-
-                <div className="bg-ivory/70 border border-stone-200 rounded-2xl p-5 text-left text-xs space-y-2 text-[#333D39]">
-                  <div className="flex justify-between border-b border-stone-200/70 pb-2">
-                    <span className="text-stone-500 font-medium">{content.summaryService}</span>
-                    <span className="font-semibold text-forest-deep uppercase">{serviceLabels[serviceType]}</span>
-                  </div>
-                  {serviceType === 'room' && (
-                    <>
-                      <div className="flex justify-between border-b border-stone-200/70 pb-2">
-                        <span className="text-stone-500 font-medium">{content.summaryRoom}</span>
-                        <span className="font-semibold text-forest-deep">{currentRoom.name}</span>
-                      </div>
-                      <div className="flex justify-between border-b border-stone-200/70 pb-2">
-                        <span className="text-stone-500 font-medium">{content.summaryStay}</span>
-                        <span className="font-semibold text-forest-deep">
-                          {fillTemplate(content.summaryStayValue, { masuk: checkIn, keluar: checkOut })}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-stone-500 font-medium">{content.summaryGuests}</span>
-                        <span className="font-semibold text-forest-deep">{fillTemplate(labels.guestsOption, { jumlah: guests })}</span>
-                      </div>
-                    </>
-                  )}
-                  {serviceType !== 'room' && targetDate && (
-                    <div className="flex justify-between">
-                      <span className="text-stone-500 font-medium">{content.summaryDate}</span>
-                      <span className="font-semibold text-forest-deep">{targetDate}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-                  <a
-                    href={`https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(
-                      fillTemplate(content.confirmMessage, { kode: referenceCode, nama: fullName })
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full sm:w-auto bg-[#25D366] hover:bg-[#20ba5a] text-white px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider flex items-center justify-center space-x-2 transition-colors shadow-md"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>{content.confirmButton}</span>
-                  </a>
-                  <button
-                    onClick={() => setReceipt(null)}
-                    className="w-full sm:w-auto border border-stone-300 hover:border-forest text-forest-deep px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider transition-colors"
-                  >
-                    {content.newReservationButton}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Service Selector Tabs */}
                 <div className="space-y-2">
                   <label className="text-[10px] uppercase tracking-[0.2em] text-[#57635E] font-bold block">
@@ -385,23 +302,22 @@ export default function ReservePageClient({ rooms, content }: { rooms: Room[]; c
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full bg-forest-deep hover:bg-forest text-champagne hover:text-champagne-light py-4 rounded-xl text-xs font-bold uppercase tracking-[0.2em] shadow-lg transition-all flex items-center justify-center space-x-2 disabled:opacity-50"
+                    className="w-full min-h-[44px] bg-forest-deep hover:bg-forest text-champagne hover:text-champagne-light py-4 rounded-xl text-xs font-bold uppercase tracking-[0.2em] shadow-lg transition-all flex items-center justify-center space-x-2 disabled:opacity-50"
                   >
                     {isSubmitting ? (
                       <span>{labels.submittingLabel}</span>
                     ) : (
                       <>
                         <Calendar className="w-4 h-4" />
-                        <span>{labels.submitLabel}</span>
+                        <span>Lanjut ke WhatsApp</span>
                       </>
                     )}
                   </button>
-                  <p className="text-[11px] text-stone-500 text-center pt-2">
-                    {labels.submitNote}
+                  <p className="text-[11px] text-charcoal/75 text-center pt-2">
+                    Pesan belum terkirim. Periksa dan kirim pesan di WhatsApp.
                   </p>
                 </div>
               </form>
-            )}
           </div>
 
           {/* Right Column: Accommodation Preview & Quick Concierge (5 cols) */}

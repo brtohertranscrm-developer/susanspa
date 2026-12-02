@@ -2,7 +2,9 @@ import { withPayload } from '@payloadcms/next/withPayload'
 
 const nextConfig = {
   reactStrictMode: true,
+  assetPrefix: process.env.CMS_ASSET_PREFIX || undefined,
   images: {
+    ...(process.env.CMS_ASSET_PREFIX ? { path: `${process.env.CMS_ASSET_PREFIX}/_next/image` } : {}),
     localPatterns: [{ pathname: '/api/media/file/**' }],
   },
   webpack: (config) => {

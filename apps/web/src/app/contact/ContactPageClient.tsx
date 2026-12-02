@@ -1,18 +1,17 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Phone, Mail, MessageCircle, Send, CheckCircle2, MapPin, Navigation } from 'lucide-react';
+import { Phone, Mail, MessageCircle, Send, MapPin, Navigation } from 'lucide-react';
 import { Header } from '@/components/global/Header';
 import { Footer } from '@/components/global/Footer';
 import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
-import { submitInquiry } from '@/lib/inquiries';
+import { inquiryWhatsAppUrl } from '@/lib/inquiry-whatsapp';
 import { useSiteConfig } from '@/components/global/SiteConfigProvider';
 import type { contactPage, PageContent } from '@susan/contracts/content';
 
 export default function ContactPageClient({ content }: { content: PageContent<typeof contactPage> }) {
   const site = useSiteConfig();
   const labels = content.formLabels;
-  const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
@@ -22,15 +21,14 @@ export default function ContactPageClient({ content }: { content: PageContent<ty
     setSubmitError('');
     const form = new FormData(e.currentTarget);
     try {
-      await submitInquiry({
+      window.location.assign(inquiryWhatsAppUrl(site.contact.whatsapp, {
         type: 'general',
         fullName: String(form.get('fullName') || ''),
         email: String(form.get('email') || ''),
         phone: String(form.get('phone') || ''),
         notes: `[Subject: ${String(form.get('subject') || 'General')}] ${String(form.get('message') || '')}`,
         source: 'contact-page',
-      });
-      setSubmitted(true);
+      }));
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : labels.errorMessage);
     } finally {
@@ -158,21 +156,6 @@ export default function ContactPageClient({ content }: { content: PageContent<ty
               </p>
             </div>
 
-            {submitted ? (
-              <div className="p-8 bg-forest rounded-2xl border border-champagne/40 text-center space-y-3 animate-fade-in">
-                <CheckCircle2 className="w-12 h-12 text-champagne mx-auto" />
-                <h4 className="font-serif text-xl text-ivory">{content.successTitle}</h4>
-                <p className="text-xs text-ivory/80 leading-relaxed max-w-sm mx-auto">
-                  {content.successBody}
-                </p>
-                <button
-                  onClick={() => setSubmitted(false)}
-                  className="mt-4 text-xs uppercase tracking-wider text-champagne underline hover:text-champagne-light"
-                >
-                  {content.sendAnotherLabel}
-                </button>
-              </div>
-            ) : (
               <form onSubmit={handleSubmit} className="space-y-4 text-xs">
                 {submitError && (
                   <div className="p-3 rounded-xl bg-red-900/50 border border-red-500/50 text-red-200 text-xs">
@@ -259,14 +242,14 @@ export default function ContactPageClient({ content }: { content: PageContent<ty
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full bg-champagne hover:bg-champagne-light text-forest-deep font-bold uppercase tracking-[0.2em] text-xs py-3.5 rounded-full shadow-lg transition-colors flex items-center justify-center space-x-2 disabled:opacity-50"
+                    className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep font-bold uppercase tracking-[0.2em] text-xs py-3.5 rounded-full shadow-lg transition-colors flex items-center justify-center space-x-2 disabled:opacity-50"
                   >
                     <Send className="w-4 h-4" />
-                    <span>{submitting ? labels.submittingLabel : labels.submitLabel}</span>
+                    <span>{submitting ? labels.submittingLabel : 'Lanjut ke WhatsApp'}</span>
                   </button>
+                  <p className="text-xs text-ivory/75 text-center pt-2">Pesan belum terkirim. Periksa dan kirim pesan di WhatsApp.</p>
                 </div>
               </form>
-            )}
           </div>
         </div>
 

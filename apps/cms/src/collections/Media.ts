@@ -3,6 +3,17 @@ import { APIError, type CollectionConfig } from 'payload'
 import { canManageContent, isContentAdmin } from '../access'
 import { getImageKit } from '../lib/imagekit'
 import { queueMediaCleanup } from '../lib/mediaCleanup'
+import path from 'node:path'
+
+const mediaStorage = process.env.CMS_MEDIA_STORAGE || 'imagekit'
+if (mediaStorage !== 'local' && mediaStorage !== 'imagekit') {
+  throw new Error('CMS_MEDIA_STORAGE must be local or imagekit')
+}
+const localMedia = mediaStorage === 'local'
+const mediaDirectory = process.env.CMS_MEDIA_DIR
+if (localMedia && (!mediaDirectory || !path.isAbsolute(mediaDirectory))) {
+  throw new Error('CMS_MEDIA_DIR must be an absolute path when CMS_MEDIA_STORAGE=local')
+}
 
 // Pustaka menampilkan versi 320 px dari ImageKit agar foto asli beresolusi tinggi tidak diunduh untuk setiap kotak.
 const thumbnailUrl = ({ doc }: { doc: Record<string, unknown> }) => {
@@ -89,7 +100,8 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
-    disableLocalStorage: true,
+    disableLocalStorage: !localMedia,
+    ...(localMedia ? { staticDir: mediaDirectory } : {}),
     // Browser mengunduh URL tempel langsung dari ImageKit dan sering gagal, jadi hanya unggah berkas.
     pasteURL: false,
     // Video hanya dipakai untuk header beranda. ImageKit menyimpan dan mengirim video seperti foto.
@@ -108,7 +120,7 @@ export const Media: CollectionConfig = {
     ],
     beforeChange: [
       async ({ data, req }) => {
-        if (req.file && req.file.data) {
+        if (!localMedia && req.file && req.file.data) {
           const client = getImageKit()
           let response
           try {
@@ -155,7 +167,7 @@ export const Media: CollectionConfig = {
     ],
     afterChange: [
       async ({ doc, previousDoc, req }) => {
-        if (previousDoc?.imagekitFileId && previousDoc.imagekitFileId !== doc.imagekitFileId) {
+        if (!localMedia && previousDoc?.imagekitFileId && previousDoc.imagekitFileId !== doc.imagekitFileId) {
           await queueMediaCleanup(req.payload, previousDoc.imagekitFileId, req)
         }
         return doc
@@ -163,7 +175,7 @@ export const Media: CollectionConfig = {
     ],
     afterDelete: [
       async ({ doc, req }) => {
-        if (doc.imagekitFileId) await queueMediaCleanup(req.payload, doc.imagekitFileId, req)
+        if (!localMedia && doc.imagekitFileId) await queueMediaCleanup(req.payload, doc.imagekitFileId, req)
       },
     ],
   },

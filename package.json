@@ -13,6 +13,7 @@
     "dev:booking": "npm run dev -w @susan/booking-api",
     "build": "npm run build -w @susan/contracts && npm run build -w @susan/web && npm run build -w @susan/cms && npm run build -w @susan/booking-api",
     "build:vercel": "npm run build -w @susan/contracts && npm run build -w @susan/web",
+    "build:lighthouse": "npm run build -w @susan/contracts && npm run build -w @susan/web && npm run build -w @susan/cms",
     "typecheck": "npm run build -w @susan/contracts && npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "db:up": "docker compose up -d cms-db booking-db",

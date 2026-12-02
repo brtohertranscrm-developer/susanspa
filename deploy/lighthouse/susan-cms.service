@@ -1,0 +1,21 @@
+[Unit]
+Description=Susan Spa CMS
+After=network-online.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=susanspa
+Group=susanspa
+WorkingDirectory=/opt/susanspa/current
+Environment=NODE_ENV=production
+Environment=PATH=/opt/node22/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+EnvironmentFile=/etc/susanspa/cms.env
+ExecStart=/usr/bin/env npm run start -w @susan/cms -- -H 127.0.0.1
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -45,7 +45,7 @@ export async function getOrCreateSeedMedia(payload: Payload, source: string, alt
     overrideAccess: true,
   })
   const previous = existing.docs[0]
-  if (previous?.imagekitFileId && previous.url) return previous.id
+  if (previous?.url && (previous.imagekitFileId || process.env.CMS_MEDIA_STORAGE === 'local')) return previous.id
   const data = await readSource(source)
   const metadata = await sharp(data).metadata()
   const format = metadata.format === 'heif' && metadata.compression === 'av1' ? 'avif' : metadata.format

@@ -2,18 +2,19 @@
 
 import React, { useState } from 'react';
 import Image from '@/components/global/WebsiteImages';
-import { CheckCircle2, Send , ChevronDown} from 'lucide-react';
+import { Send, ChevronDown } from 'lucide-react';
 import { Header } from '@/components/global/Header';
 import { Footer } from '@/components/global/Footer';
 import { WeddingCard } from '@/components/ui/WeddingCard';
 import { ReservationModal } from '@/components/global/ReservationModal';
 import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
-import { submitInquiry } from '@/lib/inquiries';
+import { inquiryWhatsAppUrl } from '@/lib/inquiry-whatsapp';
+import { useSiteConfig } from '@/components/global/SiteConfigProvider';
 import type { WeddingPackage } from '@/types';
 
 export default function WeddingsPageClient({ packages }: { packages: WeddingPackage[] }) {
+  const site = useSiteConfig();
   const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
-  const [leadSubmitted, setLeadSubmitted] = useState(false);
   const [leadSubmitting, setLeadSubmitting] = useState(false);
   const [leadError, setLeadError] = useState('');
 
@@ -23,7 +24,7 @@ export default function WeddingsPageClient({ packages }: { packages: WeddingPack
     setLeadError('');
     const form = new FormData(e.currentTarget);
     try {
-      await submitInquiry({
+      window.location.assign(inquiryWhatsAppUrl(site.contact.whatsapp, {
         type: 'wedding',
         fullName: String(form.get('fullName') || ''),
         phone: String(form.get('phone') || ''),
@@ -31,8 +32,7 @@ export default function WeddingsPageClient({ packages }: { packages: WeddingPack
         targetDate: String(form.get('targetDate') || '') || undefined,
         notes: String(form.get('notes') || '') || undefined,
         source: 'wedding-page',
-      });
-      setLeadSubmitted(true);
+      }));
     } catch (error) {
       setLeadError(error instanceof Error ? error.message : 'Proposal request belum dapat dikirim.');
     } finally {
@@ -137,14 +137,7 @@ export default function WeddingsPageClient({ packages }: { packages: WeddingPack
             </p>
           </div>
 
-          {leadSubmitted ? (
-            <div className="p-8 text-center bg-forest rounded-2xl border border-champagne/40 space-y-3">
-              <CheckCircle2 className="w-10 h-10 text-champagne mx-auto" />
-              <h4 className="font-serif text-xl text-ivory">Permohonan Proposal Diterima</h4>
-              <p className="text-xs text-ivory/80">Terima kasih atas kepercayaan Anda. Tim wedding specialist Susan Spa & Resort akan segera menghubungi Anda melalui WhatsApp atau Email untuk berdiskusi lebih lanjut.</p>
-            </div>
-          ) : (
-            <form onSubmit={handleLeadSubmit} className="space-y-4">
+          <form onSubmit={handleLeadSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <input
                   name="fullName"
@@ -189,13 +182,13 @@ export default function WeddingsPageClient({ packages }: { packages: WeddingPack
               <button
                 type="submit"
                 disabled={leadSubmitting}
-                className="w-full bg-champagne disabled:opacity-60 hover:bg-champagne-light text-forest-deep font-semibold uppercase tracking-wider text-xs py-3.5 rounded-full shadow-lg transition-colors flex items-center justify-center space-x-2"
+                className="w-full min-h-[44px] bg-champagne disabled:opacity-60 hover:bg-champagne-light text-forest-deep font-semibold uppercase tracking-wider text-xs py-3.5 rounded-full shadow-lg transition-colors flex items-center justify-center space-x-2"
               >
                 <Send className="w-4 h-4" />
-                <span>{leadSubmitting ? 'Mengirim Permohonan...' : 'Kirim Permohonan Proposal'}</span>
+                <span>{leadSubmitting ? 'Membuka WhatsApp...' : 'Lanjut ke WhatsApp'}</span>
               </button>
+              <p className="text-xs text-ivory/75 text-center">Pesan belum terkirim. Periksa dan kirim pesan di WhatsApp.</p>
             </form>
-          )}
         </div>
       </section>
 

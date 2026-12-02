@@ -43,21 +43,24 @@ jobs:
         run: |
           echo "Building contracts and booking-api..."
           npm run build -w @susan/contracts
-          echo "Running CMS regression tests..."
+          echo "Running regression tests..."
           npm run test -w @susan/cms
           npm run typecheck:seed -w @susan/cms
           DATABASE_URL=postgres://susan_test:isolated_test_only@127.0.0.1:5432/susan_cms_test PAYLOAD_SECRET=isolated-ci-migration-secret npm run payload -w @susan/cms -- migrate
           CMS_TEST_DATABASE_URL=postgres://susan_test:isolated_test_only@127.0.0.1:5432/susan_cms_test npm run test:integration -w @susan/cms
+          CMS_TEST_DATABASE_URL=postgres://susan_test:isolated_test_only@127.0.0.1:5432/susan_cms_test npm run test:local-media -w @susan/cms
           npm run test:cms -w @susan/web
           npm run test:rooms -w @susan/web
+          npm run test:inquiry -w @susan/web
+          npm run test:booking -w @susan/web
           npm run test:richtext -w @susan/web
           npm run build -w @susan/booking-api
 
           echo "Building web application..."
-          npm run build -w @susan/web
+          CMS_API_URL=http://127.0.0.1:3001 CMS_PUBLIC_URL=https://susansparesort.com npm run build -w @susan/web
 
           echo "Building CMS application..."
-          npm run build -w @susan/cms
+          CMS_ASSET_PREFIX=/cms-assets npm run build -w @susan/cms
 
       - name: Verify and package build artifacts
         run: |
@@ -82,7 +85,7 @@ jobs:
           ls -lh "release-artifacts-${{ github.sha }}.tar.gz"
 
       - name: Upload pre-built artifacts to VPS
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@v1.0.0
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USERNAME }}
@@ -93,7 +96,7 @@ jobs:
           timeout: 120s
 
       - name: Deploy and restart services on VPS
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@v1.2.5
         env:
           GITHUB_SHA: ${{ github.sha }}
           IMAGEKIT_PRIVATE_KEY: ${{ secrets.IMAGEKIT_PRIVATE_KEY }}
@@ -107,22 +110,41 @@ jobs:
           timeout: 60s
           script: |
             set -Eeuo pipefail
+            export PATH="/opt/node22/bin:$PATH"
 
             REPO_URL="https://github.com/${{ github.repository }}.git"
             RELEASES_DIR="/opt/susanspa/releases"
             RELEASE_DIR="$RELEASES_DIR/$GITHUB_SHA"
-            CURRENT_LINK="$RELEASES_DIR/current"
+            STAGE_DIR="/tmp/release-build-$GITHUB_SHA"
+            CURRENT_LINK="/opt/susanspa/current"
+            LEGACY_CURRENT_LINK="/opt/susanspa/releases/current"
             ARTIFACT_TAR="/tmp/release-artifacts-$GITHUB_SHA.tar.gz"
+            HAS_BOOKING_API=false
+            if sudo test -f /etc/systemd/system/susan-booking-api.service && sudo test -f /etc/susanspa/booking.env; then
+              HAS_BOOKING_API=true
+            fi
 
-            PREVIOUS_TARGET="$(readlink -f /opt/susanspa/releases/current || true)"
+            if sudo test -L "$CURRENT_LINK" || sudo test -e "$CURRENT_LINK"; then
+              PREVIOUS_TARGET="$(sudo readlink -f "$CURRENT_LINK" || true)"
+            else
+              PREVIOUS_TARGET="$(sudo readlink -f "$LEGACY_CURRENT_LINK" || true)"
+            fi
 
             rollback() {
               echo "Deployment gagal. Menjalankan rollback."
-              if [ -n "${PREVIOUS_TARGET:-}" ] && [ -d "$PREVIOUS_TARGET" ]; then
-                ln -sfn "$PREVIOUS_TARGET" "$CURRENT_LINK"
-                sudo systemctl restart susan-booking-api susan-cms susan-web || true
+              if [ -n "${PREVIOUS_TARGET:-}" ] && sudo test -d "$PREVIOUS_TARGET"; then
+                sudo ln -sfn "$PREVIOUS_TARGET" "$CURRENT_LINK"
+                if sudo test -L "$LEGACY_CURRENT_LINK"; then
+                  sudo ln -sfn "$PREVIOUS_TARGET" "$LEGACY_CURRENT_LINK"
+                fi
+                if [ "$HAS_BOOKING_API" = true ]; then
+                  sudo systemctl restart susan-booking-api susan-cms susan-web || true
+                else
+                  sudo systemctl restart susan-cms susan-web || true
+                fi
               fi
-              rm -rf "$RELEASE_DIR"
+              rm -rf "$STAGE_DIR"
+              sudo rm -rf "$RELEASE_DIR"
               rm -f "$ARTIFACT_TAR"
               exit 1
             }
@@ -132,10 +154,10 @@ jobs:
             echo "Memulai deploy untuk commit: $GITHUB_SHA"
             echo "Target release aktif sebelumnya: $PREVIOUS_TARGET"
 
-            # 1. Pastikan release directory bersih dan checkout source code
-            rm -rf "$RELEASE_DIR"
-            git clone --no-checkout --depth 1 "$REPO_URL" "$RELEASE_DIR"
-            cd "$RELEASE_DIR"
+            # 1. Checkout source code ke staging directory lalu ekstrak pre-built artifacts
+            rm -rf "$STAGE_DIR"
+            git clone --no-checkout --depth 1 "$REPO_URL" "$STAGE_DIR"
+            cd "$STAGE_DIR"
             git fetch --depth 1 origin "$GITHUB_SHA"
             git checkout --detach "$GITHUB_SHA"
 
@@ -143,70 +165,93 @@ jobs:
             echo "Commit yang berhasil di-checkout: $CHECKED_OUT_COMMIT"
             test "$CHECKED_OUT_COMMIT" = "$GITHUB_SHA"
 
-            # 2. Ekstrak pre-built artifacts dari GitHub Actions runner
             echo "Mengekstrak pre-built artifacts dari GitHub runner..."
             test -f "$ARTIFACT_TAR"
-            tar -xzf "$ARTIFACT_TAR" -C "$RELEASE_DIR"
+            tar -xzf "$ARTIFACT_TAR" -C "$STAGE_DIR"
             rm -f "$ARTIFACT_TAR"
 
-            # 3. Sesuaikan appDir pada Next.js required-server-files agar mengarah ke path rilis VPS
-            sed -i "s|\"appDir\": \".*\"|\"appDir\": \"$RELEASE_DIR/apps/web\"|g" apps/web/.next/required-server-files.json || true
-            sed -i "s|\"appDir\": \".*\"|\"appDir\": \"$RELEASE_DIR/apps/cms\"|g" apps/cms/.next/required-server-files.json || true
+            # 2. Sesuaikan appDir pada Next.js required-server-files agar mengarah ke path rilis VPS
+            sed -i "s|\"appDir\": \".*\"|\"appDir\": \"$RELEASE_DIR/apps/web\"|g" apps/web/.next/required-server-files.json apps/web/.next/required-server-files.js || true
+            sed -i "s|\"appDir\": \".*\"|\"appDir\": \"$RELEASE_DIR/apps/cms\"|g" apps/cms/.next/required-server-files.json apps/cms/.next/required-server-files.js || true
 
-            # 4. Install production dependencies (hanya download & unpack, TANPA compile/build)
+            # 3. Install production dependencies (hanya download & unpack, TANPA compile/build)
             echo "Menjalankan npm ci..."
-            npm ci --ignore-scripts
+            npm ci --ignore-scripts --prefer-offline --no-audit --no-fund
 
-            # 5. Verifikasi integritas artifact
+            # 4. Verifikasi integritas artifact
             echo "Memverifikasi artifact build..."
             test -f apps/web/.next/BUILD_ID
             test -f apps/cms/.next/BUILD_ID
             test -f apps/booking-api/dist/server.js
             test -f packages/contracts/dist/index.js
 
-            # 6. Sinkronisasi environment ImageKit CMS
-            echo "Menyinkronkan secret ImageKit ke environment CMS..."
-            CMS_ENV_FILE="/etc/susanspa/cms.env"
-            sync_cms_env() {
-              name="$1"
-              value="$2"
-              if [ -z "$value" ]; then
-                echo "Peringatan: secret $name kosong di GitHub, $CMS_ENV_FILE tidak diubah."
-                return 0
-              fi
-              {
-                sudo sed -i "/^${name}=/d" "$CMS_ENV_FILE" &&
-                  printf '%s=%s\n' "$name" "$value" | sudo tee -a "$CMS_ENV_FILE" > /dev/null
-              } || echo "Peringatan: gagal menulis $name ke $CMS_ENV_FILE. Isi manual di VPS, upload foto akan gagal tanpanya."
-            }
-            sync_cms_env IMAGEKIT_PRIVATE_KEY "${IMAGEKIT_PRIVATE_KEY:-}"
-            
-            # 7. Jalankan migration database
-            echo "Menjalankan migration dengan environment production..."
-            set -a
-            . /etc/susanspa/cms.env
-            set +a
-            npm run cms:migrate
+            # 5. Pindahkan ke /opt/susanspa/releases dengan owner susanspa:susanspa
+            cd /tmp
+            sudo mkdir -p "$RELEASES_DIR"
+            sudo rm -rf "$RELEASE_DIR"
+            sudo mv "$STAGE_DIR" "$RELEASE_DIR"
+            sudo chown -R susanspa:susanspa "$RELEASE_DIR"
 
-            set -a
-            . /etc/susanspa/booking.env
-            set +a
-            npm run db:migrate:booking
+            # 6. Sinkronisasi environment media CMS (hanya jika tidak memakai local storage)
+            CMS_ENV_FILE="/etc/susanspa/cms.env"
+            if sudo grep -q '^CMS_MEDIA_STORAGE=local' "$CMS_ENV_FILE"; then
+              echo "CMS memakai penyimpanan lokal (CMS_MEDIA_STORAGE=local); melewati sinkronisasi IMAGEKIT_PRIVATE_KEY."
+            else
+              echo "Menyinkronkan secret ImageKit ke environment CMS..."
+              if [ -z "${IMAGEKIT_PRIVATE_KEY:-}" ]; then
+                echo "Peringatan: secret IMAGEKIT_PRIVATE_KEY kosong di GitHub, $CMS_ENV_FILE tidak diubah."
+              else
+                {
+                  sudo sed -i "/^IMAGEKIT_PRIVATE_KEY=/d" "$CMS_ENV_FILE" &&
+                    printf '%s=%s\n' "IMAGEKIT_PRIVATE_KEY" "$IMAGEKIT_PRIVATE_KEY" | sudo tee -a "$CMS_ENV_FILE" > /dev/null
+                } || echo "Peringatan: gagal menulis IMAGEKIT_PRIVATE_KEY ke $CMS_ENV_FILE. Isi manual di VPS, upload foto akan gagal tanpanya."
+              fi
+            fi
+
+            # 7. Jalankan migration database sebagai user susanspa
+            echo "Menjalankan migration CMS dengan environment production..."
+            sudo -u susanspa env PATH="/opt/node22/bin:$PATH" NODE_OPTIONS="--max-old-space-size=512" bash -c '
+              set -Eeuo pipefail
+              set -a
+              . /etc/susanspa/cms.env
+              set +a
+              cd "$1"
+              npm run cms:migrate
+            ' _ "$RELEASE_DIR"
+
+            if [ "$HAS_BOOKING_API" = true ]; then
+              echo "Menjalankan migration booking API..."
+              sudo -u susanspa env PATH="/opt/node22/bin:$PATH" NODE_OPTIONS="--max-old-space-size=512" bash -c '
+                set -Eeuo pipefail
+                set -a
+                . /etc/susanspa/booking.env
+                set +a
+                cd "$1"
+                npm run db:migrate:booking
+              ' _ "$RELEASE_DIR"
+            fi
 
             # 8. Alihkan symlink current secara atomic
             echo "Memindahkan symlink secara atomic..."
-            ln -sfn "$RELEASE_DIR" "$CURRENT_LINK"
+            sudo ln -sfn "$RELEASE_DIR" "$CURRENT_LINK"
+            if sudo test -L "$LEGACY_CURRENT_LINK"; then
+              sudo ln -sfn "$RELEASE_DIR" "$LEGACY_CURRENT_LINK"
+            fi
 
             # 9. Restart services
             echo "Restarting services..."
-            sudo systemctl restart susan-booking-api susan-cms susan-web
+            if [ "$HAS_BOOKING_API" = true ]; then
+              sudo systemctl restart susan-booking-api susan-cms susan-web
+            else
+              sudo systemctl restart susan-cms susan-web
+            fi
 
             # 10. Health check dengan retry loop
             echo "Menjalankan health check..."
             wait_for_service() {
               local url="$1"
               local name="$2"
-              local max_attempts=15
+              local max_attempts=20
               local attempt=1
               echo "Memeriksa kesiapan $name pada $url..."
               while [ $attempt -le $max_attempts ]; do
@@ -221,27 +266,39 @@ jobs:
               return 1
             }
 
-            wait_for_service "http://127.0.0.1:4000/health" "susan-booking-api"
+            if [ "$HAS_BOOKING_API" = true ]; then
+              wait_for_service "http://127.0.0.1:4000/health" "susan-booking-api"
+            fi
             wait_for_service "http://127.0.0.1:3000/" "susan-web"
             wait_for_service "http://127.0.0.1:3001/cms" "susan-cms"
             sudo nginx -t
 
             echo "Memverifikasi status service..."
-            systemctl is-active susan-web susan-cms susan-booking-api nginx
+            if [ "$HAS_BOOKING_API" = true ]; then
+              systemctl is-active susan-web susan-cms susan-booking-api nginx
+            else
+              systemctl is-active susan-web susan-cms nginx
+            fi
 
             trap - ERR
 
             echo "Deployment berhasil diselesaikan!"
-            echo "Website: https://reservasiku.my.id"
-            echo "CMS: https://susancms.reservasiku.my.id/cms"
+            echo "Website: https://susansparesort.com"
+            echo "CMS: https://susansparesort.com/cms"
 
             # 11. Bersihkan rilis lama
             echo "Membersihkan rilis lama..."
-            cd "$RELEASES_DIR"
-            ls -1 | grep -v '^current$' | grep -v '^backup' | sort -r | tail -n +6 | while read old_release; do
-              OLD_RELEASE_PATH="$RELEASES_DIR/$old_release"
-              if [ "$OLD_RELEASE_PATH" != "$PREVIOUS_TARGET" ] && [ "$OLD_RELEASE_PATH" != "$RELEASE_DIR" ] && [ "$OLD_RELEASE_PATH" != "$(readlink -f $CURRENT_LINK || true)" ]; then
-                echo "Menghapus rilis lama: $old_release"
-                rm -rf "$OLD_RELEASE_PATH"
-              fi
-            done
+            sudo bash -c '
+              RELEASES_DIR="$1"
+              PREVIOUS_TARGET="$2"
+              RELEASE_DIR="$3"
+              CURRENT_LINK="$4"
+              cd "$RELEASES_DIR"
+              ls -1dt */ 2>/dev/null | sed "s:/$::" | grep -v "^current$" | grep -v "^backup" | tail -n +6 | while read old_release; do
+                OLD_RELEASE_PATH="$RELEASES_DIR/$old_release"
+                if [ "$OLD_RELEASE_PATH" != "$PREVIOUS_TARGET" ] && [ "$OLD_RELEASE_PATH" != "$RELEASE_DIR" ] && [ "$OLD_RELEASE_PATH" != "$(readlink -f "$CURRENT_LINK" || true)" ]; then
+                  echo "Menghapus rilis lama: $old_release"
+                  rm -rf "$OLD_RELEASE_PATH"
+                fi
+              done
+            ' _ "$RELEASES_DIR" "$PREVIOUS_TARGET" "$RELEASE_DIR" "$CURRENT_LINK"
