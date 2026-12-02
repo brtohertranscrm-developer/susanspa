@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Send, X } from 'lucide-react';
+import { Calendar, Send, X } from 'lucide-react';
 import type { InquirySubmission } from '@susan/contracts';
-import { roomCategoryLabel } from '@/lib/room-display';
 import { useSiteConfig } from '@/components/global/SiteConfigProvider';
 import { useCatalog, useFormText, type SiteCatalog } from '@/components/global/SiteContentProvider';
 import { getDefaultStayDates } from '@/lib/dates';
@@ -29,17 +28,12 @@ export const ReservationModal: React.FC<ReservationModalProps> = (props) => {
 
 const ReservationModalContent: React.FC<ReservationModalProps> = ({
   onClose,
-  preselectedRoomSlug,
   preselectedType = 'room',
-  initialCheckIn,
-  initialCheckOut,
   initialGuests,
-  rooms: roomsProp,
 }) => {
   const site = useSiteConfig();
   const catalog = useCatalog();
   const { reservationModal: text } = useFormText();
-  const rooms = roomsProp ?? catalog.rooms;
   const defaults = useMemo(() => getDefaultStayDates(), []);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
@@ -47,10 +41,7 @@ const ReservationModalContent: React.FC<ReservationModalProps> = ({
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [checkIn, setCheckIn] = useState(initialCheckIn || defaults.checkIn);
-  const [checkOut, setCheckOut] = useState(initialCheckOut || defaults.checkOut);
   const [guests, setGuests] = useState(initialGuests || 2);
-  const [selectedRoom, setSelectedRoom] = useState(preselectedRoomSlug || rooms[0]?.slug || '');
   const [targetDate, setTargetDate] = useState('');
   const [venuePreference, setVenuePreference] = useState('');
   const [treatmentPreference, setTreatmentPreference] = useState('');
@@ -101,6 +92,7 @@ const ReservationModalContent: React.FC<ReservationModalProps> = ({
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (inquiryType === 'room') return;
     setIsSubmitting(true);
     setSubmitError('');
 
@@ -112,9 +104,7 @@ const ReservationModalContent: React.FC<ReservationModalProps> = ({
       guests,
       notes: specialRequests || undefined,
       source: 'reservation-modal',
-      ...(inquiryType === 'room'
-        ? { checkIn, checkOut, roomSlug: selectedRoom }
-        : { targetDate: targetDate || undefined }),
+      targetDate: targetDate || undefined,
       ...(inquiryType === 'spa' ? { treatmentPreference: treatmentPreference || undefined } : {}),
       ...(inquiryType === 'wedding' || inquiryType === 'event'
         ? { venuePreference: venuePreference || undefined }
@@ -122,9 +112,6 @@ const ReservationModalContent: React.FC<ReservationModalProps> = ({
     };
 
     try {
-      if (inquiryType === 'room' && checkOut <= checkIn) {
-        throw new Error('Tanggal check-out harus setelah check-in.');
-      }
       window.location.assign(inquiryWhatsAppUrl(site.contact.whatsapp, payload));
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : text.errorMessage);
@@ -148,47 +135,67 @@ const ReservationModalContent: React.FC<ReservationModalProps> = ({
         <button
           ref={closeButtonRef}
           onClick={onClose}
-          className="absolute top-6 right-6 p-2 text-ivory/60 hover:text-champagne transition-colors"
+          className="absolute top-6 right-6 p-2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-ivory/75 hover:text-champagne transition-colors focus-visible:ring-2 focus-visible:ring-champagne focus-visible:outline-none rounded-md"
           aria-label={text.closeLabel}
         >
           <X className="w-6 h-6" />
         </button>
 
         <div className="space-y-6">
-            <div>
-              <span className="text-[11px] uppercase tracking-[0.2em] text-champagne font-bold">{text.eyebrow}</span>
-              <h3 id="reservation-dialog-title" className="font-serif text-2xl sm:text-3xl text-ivory mt-1 font-normal">
-                {text.title}
-              </h3>
-              <p className="text-xs text-ivory/75 mt-1 font-light">
-                {text.intro}
+          <div>
+            <span className="text-[11px] uppercase tracking-[0.2em] text-champagne font-bold">{text.eyebrow}</span>
+            <h3 id="reservation-dialog-title" className="font-serif text-2xl sm:text-3xl text-ivory mt-1 font-normal">
+              {text.title}
+            </h3>
+            <p className="text-xs text-ivory/80 mt-1 font-light">
+              {text.intro}
+            </p>
+          </div>
+
+          {/* Type Switcher Tabs */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-forest/80 p-1.5 rounded-2xl border border-white/10 text-xs">
+            {[
+              { key: 'room', label: text.typeRoom },
+              { key: 'spa', label: text.typeSpa },
+              { key: 'wedding', label: text.typeWedding },
+              { key: 'event', label: text.typeEvent },
+            ].map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setInquiryType(tab.key as InquiryType)}
+                aria-pressed={inquiryType === tab.key}
+                className={`min-h-[44px] py-2 px-2 rounded-xl uppercase tracking-wider text-[10px] sm:text-xs font-medium transition-all focus-visible:ring-2 focus-visible:ring-champagne focus-visible:outline-none ${
+                  inquiryType === tab.key
+                    ? 'bg-champagne text-forest-deep font-bold shadow-sm'
+                    : 'text-ivory/80 hover:text-ivory'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {inquiryType === 'room' ? (
+            <div className="rounded-2xl bg-forest/70 border border-champagne/30 p-6 space-y-5">
+              <p className="text-sm text-ivory leading-relaxed">
+                Pemesanan kamar dan villa dilakukan langsung melalui booking engine resmi Susan Spa &amp; Resort untuk memeriksa ketersediaan tanggal dan tarif terkini.
+              </p>
+              <a
+                href={site.bookingEngineUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={onClose}
+                className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep py-3.5 px-6 rounded-full font-bold uppercase tracking-[0.18em] text-xs flex items-center justify-center gap-2 transition-colors shadow-md focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+              >
+                <Calendar className="w-4 h-4" />
+                <span>Pesan Kamar di Booking Engine</span>
+              </a>
+              <p className="text-xs text-ivory/80 text-center">
+                Tautan akan membuka halaman booking resmi SwiftBook di tab baru.
               </p>
             </div>
-
-            {/* Type Switcher Tabs */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-forest/80 p-1.5 rounded-2xl border border-white/10 text-xs">
-              {[
-                { key: 'room', label: text.typeRoom },
-                { key: 'spa', label: text.typeSpa },
-                { key: 'wedding', label: text.typeWedding },
-                { key: 'event', label: text.typeEvent },
-              ].map((tab) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setInquiryType(tab.key as InquiryType)}
-                  aria-pressed={inquiryType === tab.key}
-                  className={`py-2 px-2 rounded-xl uppercase tracking-wider text-[10px] sm:text-xs font-medium transition-all ${
-                    inquiryType === tab.key
-                      ? 'bg-champagne text-forest-deep font-bold shadow-sm'
-                      : 'text-ivory/70 hover:text-ivory'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
+          ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label={text.nameLabel} id="inquiry-name">
@@ -228,62 +235,19 @@ const ReservationModalContent: React.FC<ReservationModalProps> = ({
                 />
               </Field>
 
-              {inquiryType === 'room' ? (
-                <>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Field label={text.checkInLabel} id="inquiry-check-in">
-                      <input
-                        id="inquiry-check-in"
-                        type="date"
-                        required
-                        min={defaults.minimumDate}
-                        value={checkIn}
-                        onChange={(e) => setCheckIn(e.target.value)}
-                        className="field"
-                      />
-                    </Field>
-                    <Field label={text.checkOutLabel} id="inquiry-check-out">
-                      <input
-                        id="inquiry-check-out"
-                        type="date"
-                        required
-                        min={checkIn}
-                        value={checkOut}
-                        onChange={(e) => setCheckOut(e.target.value)}
-                        className="field"
-                      />
-                    </Field>
-                  </div>
-                  <Field label={text.roomLabel} id="inquiry-room">
-                    <select
-                      id="inquiry-room"
-                      value={selectedRoom}
-                      onChange={(e) => setSelectedRoom(e.target.value)}
-                      className="field"
-                    >
-                      {rooms.map((room) => (
-                        <option key={room.id} value={room.slug} className="bg-forest-deep text-ivory">
-                          {room.name} ({roomCategoryLabel(room.category)})
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                </>
-              ) : (
-                <Field
-                  label={inquiryType === 'spa' ? text.spaDateLabel : text.eventDateLabel}
+              <Field
+                label={inquiryType === 'spa' ? text.spaDateLabel : text.eventDateLabel}
+                id="inquiry-target-date"
+              >
+                <input
                   id="inquiry-target-date"
-                >
-                  <input
-                    id="inquiry-target-date"
-                    type="date"
-                    min={defaults.minimumDate}
-                    value={targetDate}
-                    onChange={(e) => setTargetDate(e.target.value)}
-                    className="field"
-                  />
-                </Field>
-              )}
+                  type="date"
+                  min={defaults.minimumDate}
+                  value={targetDate}
+                  onChange={(e) => setTargetDate(e.target.value)}
+                  className="field"
+                />
+              </Field>
 
               {inquiryType === 'spa' && (
                 <Field label={text.treatmentLabel} id="inquiry-treatment">
@@ -348,13 +312,14 @@ const ReservationModalContent: React.FC<ReservationModalProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light disabled:opacity-60 text-forest-deep py-3.5 rounded-full font-bold uppercase tracking-[0.18em] text-xs flex items-center justify-center gap-2 transition-colors shadow-md"
+                className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light disabled:opacity-60 text-forest-deep py-3.5 rounded-full font-bold uppercase tracking-[0.18em] text-xs flex items-center justify-center gap-2 transition-colors shadow-md focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
               >
                 <Send className="w-4 h-4" /> {isSubmitting ? text.submittingLabel : 'Lanjut ke WhatsApp'}
               </button>
-              <p className="text-xs text-ivory/75 text-center">Pesan belum terkirim. Periksa dan kirim pesan di WhatsApp.</p>
+              <p className="text-xs text-ivory/80 text-center">Pesan belum terkirim. Periksa dan kirim pesan di WhatsApp.</p>
             </form>
-          </div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { MessageCircle } from 'lucide-react';
 import { Header } from '@/components/global/Header';
 import { Footer } from '@/components/global/Footer';
-import { ReservationModal } from '@/components/global/ReservationModal';
 import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
 import { useSiteConfig } from '@/components/global/SiteConfigProvider';
 import { RichText } from '@/components/ui/RichText';
@@ -17,15 +16,17 @@ const buttonClass =
 
 // Alamat luar dibuka di tab baru, alamat di website ini memakai navigasi Next.
 function SmartLink({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
-  if (/^https?:\/\//.test(href)) {
+  const site = useSiteConfig();
+  const resolvedHref = href === '/reserve' ? site.bookingEngineUrl : href;
+  if (/^https?:\/\//.test(resolvedHref)) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+      <a href={resolvedHref} target="_blank" rel="noopener noreferrer" className={className}>
         {children}
       </a>
     );
   }
   return (
-    <Link href={href} className={className}>
+    <Link href={resolvedHref} className={className}>
       {children}
     </Link>
   );
@@ -48,7 +49,7 @@ function Paragraphs({ text, className }: { text?: string | null; className?: str
   );
 }
 
-function Section({ section, onReserve }: { section: CustomSection; onReserve: () => void }) {
+function Section({ section }: { section: CustomSection }) {
   const site = useSiteConfig();
 
   switch (section.blockType) {
@@ -178,9 +179,14 @@ function Section({ section, onReserve }: { section: CustomSection; onReserve: ()
             <Paragraphs text={section.body} className="space-y-3 text-sm text-ivory/75 max-w-xl mx-auto" />
             <div className="pt-2">
               {action === 'reserve' && (
-                <button type="button" onClick={onReserve} className={buttonClass}>
+                <a
+                  href={site.bookingEngineUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonClass}
+                >
                   {section.buttonLabel}
-                </button>
+                </a>
               )}
               {action === 'whatsapp' && (
                 <a
@@ -210,7 +216,6 @@ function Section({ section, onReserve }: { section: CustomSection; onReserve: ()
 }
 
 export default function CustomPageClient({ page }: { page: CustomPage }) {
-  const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
   const title = page.heroTitle || page.title;
 
   return (
@@ -260,13 +265,12 @@ export default function CustomPageClient({ page }: { page: CustomPage }) {
 
       <main className="py-16 sm:py-20 space-y-16 sm:space-y-20">
         {page.sections.map((section) => (
-          <Section key={section.id} section={section} onReserve={() => setIsReserveModalOpen(true)} />
+          <Section key={section.id} section={section} />
         ))}
       </main>
 
       <Footer />
       <WhatsAppCTA />
-      <ReservationModal isOpen={isReserveModalOpen} onClose={() => setIsReserveModalOpen(false)} />
     </div>
   );
 }

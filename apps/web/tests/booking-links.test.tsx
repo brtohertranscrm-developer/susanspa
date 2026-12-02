@@ -7,6 +7,9 @@ import {
   defaultsOf,
   facilitiesPage,
   formText,
+  homePage,
+  offersPage,
+  reservePage,
   siteLayout,
   uiText,
   type PageContent,
@@ -16,17 +19,22 @@ import { SiteContentProvider } from '../src/components/global/SiteContentProvide
 import { WebsiteImagesProvider } from '../src/components/global/WebsiteImages';
 import { Header } from '../src/components/global/Header';
 import { MenuOverlay } from '../src/components/global/MenuOverlay';
+import { ReservationModal } from '../src/components/global/ReservationModal';
 import { RoomCard } from '../src/components/ui/RoomCard';
 import HomePageClient from '../src/app/HomePageClient';
 import RoomDetailTemplate from '../src/app/rooms/[slug]/RoomDetailTemplate';
 import RoomDetailClient from '../src/app/stay/[slug]/RoomDetailClient';
 import FacilitiesPageClient from '../src/app/facilities/FacilitiesPageClient';
 import NearbyDetailTemplate from '../src/app/nearby/[slug]/NearbyDetailTemplate';
+import ReservePageClient from '../src/app/reserve/ReservePageClient';
+import OffersPageClient from '../src/app/offers/OffersPageClient';
+import CustomPageClient from '../src/app/[slug]/CustomPageClient';
 import { SITE_CONFIG } from '../src/data/site';
 import { ROOMS } from '../src/data/rooms';
+import { OFFERS } from '../src/data/offers';
 import { NEARBY_DESTINATIONS } from '../src/data/nearby';
 import { FACILITIES, type FacilityGroup } from '../src/data/facilities';
-import { homePage } from '@susan/contracts/content';
+import type { CustomPage } from '../src/lib/custom-pages';
 
 const EXPECTED_BOOKING_URL =
   'https://www.swiftbook.io/inst/#home?propertyId=981MD1UmqP8hXBLdxREAKLq72VNuWEjovrRWUtqNRiYp20koFG972TU4ODU=&JDRN=Y';
@@ -37,8 +45,11 @@ const baseUi = defaultsOf(uiText.fields) as PageContent<typeof uiText>;
 const baseForms = defaultsOf(formText.fields) as PageContent<typeof formText>;
 const baseFacilitiesContent = defaultsOf(facilitiesPage.fields) as PageContent<typeof facilitiesPage>;
 const baseHomeContent = defaultsOf(homePage.fields) as PageContent<typeof homePage>;
+const baseReserveContent = defaultsOf(reservePage.fields) as PageContent<typeof reservePage>;
+const baseOffersContent = defaultsOf(offersPage.fields) as PageContent<typeof offersPage>;
 
 const testRooms = ROOMS.map((room) => ({ ...room, images: ['/images/rooms/room-1.jpg'] }));
+const testOffers = OFFERS.map((offer) => ({ ...offer, image: '/images/rooms/room-1.jpg' }));
 const testFacilityGroups: FacilityGroup[] = [
   {
     category: 'Wellness',
@@ -52,6 +63,10 @@ const testFacilitiesContent: PageContent<typeof facilitiesPage> = {
   ...baseFacilitiesContent,
   hero: { ...baseFacilitiesContent.hero, image: '/images/rooms/room-1.jpg' },
 };
+const testOffersContent: PageContent<typeof offersPage> = {
+  ...baseOffersContent,
+  hero: { ...baseOffersContent.hero, image: '/images/rooms/room-1.jpg' },
+};
 const testDestination = {
   ...NEARBY_DESTINATIONS[0],
   image: '/images/rooms/room-1.jpg',
@@ -60,6 +75,40 @@ const testDestination = {
 const testHomeContent: PageContent<typeof homePage> = {
   ...baseHomeContent,
   bestOf: baseHomeContent.bestOf.map((item) => ({ ...item, image: '/images/rooms/room-1.jpg' })),
+};
+const testCustomPage: CustomPage = {
+  slug: 'promo-kamar',
+  title: 'Promo Kamar',
+  heroEyebrow: null,
+  heroTitle: 'Promo Kamar',
+  heroSubtitle: null,
+  heroImage: null,
+  sections: [
+    {
+      id: 'sec-1',
+      blockType: 'imageText',
+      eyebrow: null,
+      heading: 'Menginap Nyaman',
+      body: 'Pilihan kamar dataran tinggi.',
+      image: null,
+      imagePosition: 'right',
+      buttonLabel: 'Reservasi Menginap',
+      buttonUrl: '/reserve',
+    },
+    {
+      id: 'sec-2',
+      blockType: 'cta',
+      eyebrow: 'RESERVASI',
+      heading: 'Pesan Kamar Anda',
+      body: 'Booking langsung melalui mesin pemesanan resmi.',
+      buttonLabel: 'Pesan Sekarang',
+      buttonAction: 'reserve',
+      buttonUrl: null,
+      whatsappMessage: null,
+    },
+  ],
+  seoTitle: 'Promo Kamar',
+  seoDescription: '',
 };
 
 function wrapProviders(node: React.ReactNode, layout = baseLayout) {
@@ -150,4 +199,32 @@ test('Home, RoomCard, RoomDetailTemplate, RoomDetailClient, FacilitiesPageClient
   const nearbyHtml = wrapProviders(<NearbyDetailTemplate destination={testDestination} />);
   // Header Reserve + hero stay CTA + sidebar stay CTA = 3 links
   assert.equal(countSwiftBookAnchors(nearbyHtml), 3);
+});
+
+test('ReservePageClient, ReservationModal room tab, OffersPageClient, and CustomPageClient route room booking CTAs to SwiftBook while non-room modal tabs keep WhatsApp', () => {
+  const reserveHtml = wrapProviders(<ReservePageClient rooms={testRooms} content={baseReserveContent} />);
+  // Header Reserve + room tab direct booking CTA = 2 links
+  assert.equal(countSwiftBookAnchors(reserveHtml), 2);
+  assert.ok(!reserveHtml.includes('Lanjut ke WhatsApp'));
+
+  const roomModalHtml = wrapProviders(
+    <ReservationModal isOpen={true} onClose={() => {}} preselectedType="room" />,
+  );
+  assert.equal(countSwiftBookAnchors(roomModalHtml), 1);
+  assert.ok(!roomModalHtml.includes('Lanjut ke WhatsApp'));
+
+  const spaModalHtml = wrapProviders(
+    <ReservationModal isOpen={true} onClose={() => {}} preselectedType="spa" />,
+  );
+  assert.equal(countSwiftBookAnchors(spaModalHtml), 0);
+  assert.ok(spaModalHtml.includes('Lanjut ke WhatsApp'));
+
+  const offersHtml = wrapProviders(<OffersPageClient offers={testOffers} content={testOffersContent} />);
+  // Header Reserve + 3 offer cards = 4 links
+  assert.equal(countSwiftBookAnchors(offersHtml), 1 + testOffers.length);
+
+  const customPageHtml = wrapProviders(<CustomPageClient page={testCustomPage} />);
+  // Header Reserve + legacy '/reserve' SmartLink + 'reserve' CTA block = 3 links
+  assert.equal(countSwiftBookAnchors(customPageHtml), 3);
+  assert.ok(!customPageHtml.includes('href="/reserve"'));
 });

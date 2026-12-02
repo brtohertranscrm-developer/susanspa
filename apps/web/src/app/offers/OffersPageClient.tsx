@@ -1,18 +1,18 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
-import { CheckCircle2, ArrowRight } from 'lucide-react';
+import { CheckCircle2, Calendar } from 'lucide-react';
 import type { offersPage, PageContent } from '@susan/contracts/content';
 import { Header } from '@/components/global/Header';
 import { PageHero } from '@/components/global/PageHero';
 import { Footer } from '@/components/global/Footer';
-import { ReservationModal } from '@/components/global/ReservationModal';
 import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
+import { useSiteConfig } from '@/components/global/SiteConfigProvider';
 import type { Offer } from '@/types';
 
 export default function OffersPageClient({ offers, content }: { offers: Offer[]; content: PageContent<typeof offersPage> }) {
-  const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
+  const site = useSiteConfig();
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
@@ -35,7 +35,7 @@ export default function OffersPageClient({ offers, content }: { offers: Offer[];
                 <div className="space-y-3">
                   <span className="text-[10px] text-champagne uppercase tracking-wider block">{offer.validity}</span>
                   <h3 className="font-serif text-2xl text-ivory">{offer.title}</h3>
-                  <p className="text-xs text-ivory/70 leading-relaxed">{offer.description}</p>
+                  <p className="text-xs text-ivory/80 leading-relaxed">{offer.description}</p>
 
                   <div className="pt-3 border-t border-white/10 space-y-1.5">
                     <span className="text-[10px] uppercase tracking-wider text-champagne font-semibold block">{content.inclusionsHeading}</span>
@@ -48,13 +48,15 @@ export default function OffersPageClient({ offers, content }: { offers: Offer[];
                   </div>
                 </div>
 
-                <button
-                  onClick={() => setIsReserveModalOpen(true)}
-                  className="w-full bg-champagne hover:bg-champagne-light text-forest-deep py-3 rounded-full text-xs uppercase tracking-wider font-semibold shadow-lg transition-colors flex items-center justify-center space-x-2"
+                <a
+                  href={site.bookingEngineUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep py-3 px-5 rounded-full text-xs uppercase tracking-wider font-semibold shadow-lg transition-colors flex items-center justify-center space-x-2 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
                 >
+                  <Calendar className="w-4 h-4" />
                   <span>{content.reserveButtonLabel}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                </a>
               </div>
             </div>
           ))}
@@ -63,7 +65,6 @@ export default function OffersPageClient({ offers, content }: { offers: Offer[];
 
       <Footer />
       <WhatsAppCTA />
-      <ReservationModal isOpen={isReserveModalOpen} onClose={() => setIsReserveModalOpen(false)} />
     </div>
   );
 }

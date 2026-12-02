@@ -16,25 +16,20 @@ import {
 import { Header } from '@/components/global/Header';
 import { Footer } from '@/components/global/Footer';
 import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
-import { getDefaultStayDates } from '@/lib/dates';
 import { useSiteConfig } from '@/components/global/SiteConfigProvider';
 import { roomCapacity } from '@/lib/room-display';
 import { inquiryWhatsAppUrl } from '@/lib/inquiry-whatsapp';
-import { fillTemplate, type PageContent, type reservePage } from '@susan/contracts/content';
+import type { PageContent, reservePage } from '@susan/contracts/content';
 import type { Room } from '@/types';
 
 type ServiceType = 'room' | 'spa' | 'wedding';
 
 export default function ReservePageClient({ rooms, content }: { rooms: Room[]; content: PageContent<typeof reservePage> }) {
   const site = useSiteConfig();
-  const defaults = useMemo(() => getDefaultStayDates(), []);
   const [serviceType, setServiceType] = useState<ServiceType>('room');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [checkIn, setCheckIn] = useState(defaults.checkIn);
-  const [checkOut, setCheckOut] = useState(defaults.checkOut);
-  const [guests, setGuests] = useState(2);
   const [selectedRoom, setSelectedRoom] = useState(rooms[0]?.slug || '');
   const [targetDate, setTargetDate] = useState('');
   const [specialRequests, setSpecialRequests] = useState('');
@@ -49,6 +44,7 @@ export default function ReservePageClient({ rooms, content }: { rooms: Room[]; c
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (serviceType === 'room') return;
     setIsSubmitting(true);
     setSubmitError('');
 
@@ -59,15 +55,10 @@ export default function ReservePageClient({ rooms, content }: { rooms: Room[]; c
       phone,
       notes: specialRequests || undefined,
       source: 'reserve-page',
-      ...(serviceType === 'room'
-        ? { checkIn, checkOut, guests, roomSlug: selectedRoom }
-        : { targetDate: targetDate || undefined }),
+      targetDate: targetDate || undefined,
     };
 
     try {
-      if (serviceType === 'room' && checkOut <= checkIn) {
-        throw new Error('Tanggal check-out harus setelah check-in.');
-      }
       window.location.assign(inquiryWhatsAppUrl(site.contact.whatsapp, payload));
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : labels.errorMessage);
@@ -98,146 +89,121 @@ export default function ReservePageClient({ rooms, content }: { rooms: Room[]; c
       {/* Main Reservation Container */}
       <main className="max-w-wide mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Left Column: Form / Confirmation (7 cols) */}
-          <div className="lg:col-span-7 bg-white border border-stone-200/90 rounded-3xl p-6 sm:p-10 shadow-xl">
-            <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Service Selector Tabs */}
-                <div className="space-y-2">
-                  <label className="text-[10px] uppercase tracking-[0.2em] text-[#57635E] font-bold block">
-                    {labels.typeLabel}
-                  </label>
-                  <div className="grid grid-cols-3 gap-2 p-1 bg-ivory rounded-2xl border border-stone-200">
-                    <button
-                      type="button"
-                      onClick={() => setServiceType('room')}
-                      className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all ${
-                        serviceType === 'room'
-                          ? 'bg-forest-deep text-champagne shadow-sm font-bold'
-                          : 'text-stone-600 hover:text-forest-deep'
-                      }`}
-                    >
-                      {labels.typeRoom}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setServiceType('spa')}
-                      className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all ${
-                        serviceType === 'spa'
-                          ? 'bg-forest-deep text-champagne shadow-sm font-bold'
-                          : 'text-stone-600 hover:text-forest-deep'
-                      }`}
-                    >
-                      {labels.typeSpa}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setServiceType('wedding')}
-                      className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all ${
-                        serviceType === 'wedding'
-                          ? 'bg-forest-deep text-champagne shadow-sm font-bold'
-                          : 'text-stone-600 hover:text-forest-deep'
-                      }`}
-                    >
-                      {labels.typeWedding}
-                    </button>
-                  </div>
-                </div>
+          {/* Left Column: Direct Room Booking / Spa & Wedding Inquiry (7 cols) */}
+          <div className="lg:col-span-7 bg-white border border-stone-200/90 rounded-3xl p-6 sm:p-10 shadow-xl space-y-6">
+            {/* Service Selector Tabs */}
+            <div className="space-y-2">
+              <label className="text-[10px] uppercase tracking-[0.2em] text-[#4A5852] font-bold block">
+                {labels.typeLabel}
+              </label>
+              <div className="grid grid-cols-3 gap-2 p-1 bg-ivory rounded-2xl border border-stone-200">
+                <button
+                  type="button"
+                  onClick={() => setServiceType('room')}
+                  aria-pressed={serviceType === 'room'}
+                  className={`min-h-[44px] py-2.5 px-3 rounded-xl text-xs font-semibold transition-all focus-visible:ring-2 focus-visible:ring-forest-deep focus-visible:outline-none ${
+                    serviceType === 'room'
+                      ? 'bg-forest-deep text-champagne shadow-sm font-bold'
+                      : 'text-stone-700 hover:text-forest-deep'
+                  }`}
+                >
+                  {labels.typeRoom}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setServiceType('spa')}
+                  aria-pressed={serviceType === 'spa'}
+                  className={`min-h-[44px] py-2.5 px-3 rounded-xl text-xs font-semibold transition-all focus-visible:ring-2 focus-visible:ring-forest-deep focus-visible:outline-none ${
+                    serviceType === 'spa'
+                      ? 'bg-forest-deep text-champagne shadow-sm font-bold'
+                      : 'text-stone-700 hover:text-forest-deep'
+                  }`}
+                >
+                  {labels.typeSpa}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setServiceType('wedding')}
+                  aria-pressed={serviceType === 'wedding'}
+                  className={`min-h-[44px] py-2.5 px-3 rounded-xl text-xs font-semibold transition-all focus-visible:ring-2 focus-visible:ring-forest-deep focus-visible:outline-none ${
+                    serviceType === 'wedding'
+                      ? 'bg-forest-deep text-champagne shadow-sm font-bold'
+                      : 'text-stone-700 hover:text-forest-deep'
+                  }`}
+                >
+                  {labels.typeWedding}
+                </button>
+              </div>
+            </div>
 
+            {serviceType === 'room' ? (
+              <div className="space-y-6 pt-2 border-t border-stone-100">
+                {rooms.length > 0 && (
+                  <div className="space-y-1.5">
+                    <label htmlFor="reserve-room" className="text-[10px] uppercase tracking-wider text-[#4A5852] font-bold block">
+                      {labels.roomLabel}
+                    </label>
+                    <select
+                      id="reserve-room"
+                      value={selectedRoom}
+                      onChange={(e) => setSelectedRoom(e.target.value)}
+                      className="w-full min-h-[44px] bg-ivory/50 border border-stone-300 rounded-xl px-4 py-2.5 text-xs text-forest-deep font-medium focus:border-forest-deep focus-visible:ring-2 focus-visible:ring-forest-deep focus-visible:outline-none"
+                    >
+                      {rooms.map((room) => (
+                        <option key={room.id} value={room.slug}>
+                          {room.name} ({room.category})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div className="rounded-2xl bg-ivory p-5 sm:p-6 border border-stone-200 space-y-4">
+                  <p className="text-sm text-[#252A28] leading-relaxed">
+                    Pemesanan kamar dan villa dilakukan langsung melalui booking engine resmi Susan Spa &amp; Resort untuk melihat ketersediaan tanggal dan tarif terkini.
+                  </p>
+                  <a
+                    href={site.bookingEngineUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full min-h-[44px] bg-forest-deep hover:bg-forest text-champagne hover:text-champagne-light py-4 px-6 rounded-xl text-xs font-bold uppercase tracking-[0.2em] shadow-lg transition-colors flex items-center justify-center space-x-2 focus-visible:ring-2 focus-visible:ring-forest-deep focus-visible:ring-offset-2 focus-visible:outline-none"
+                  >
+                    <Calendar className="w-4 h-4" />
+                    <span>Pesan Kamar Sekarang</span>
+                  </a>
+                  <p className="text-xs text-[#4A5852] text-center">
+                    Tautan akan membuka halaman booking resmi SwiftBook di tab baru.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-6">
                 {submitError && (
                   <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
                     {submitError}
                   </div>
                 )}
 
-                {/* Service-Specific Fields */}
-                {serviceType === 'room' ? (
-                  <div className="space-y-4 pt-2 border-t border-stone-100">
-                    <div className="space-y-1">
-                      <label htmlFor="reserve-room" className="text-[10px] uppercase tracking-wider text-[#57635E] font-bold block">
-                        {labels.roomLabel}
-                      </label>
-                      <select
-                        id="reserve-room"
-                        value={selectedRoom}
-                        onChange={(e) => setSelectedRoom(e.target.value)}
-                        className="w-full bg-ivory/50 border border-stone-300 rounded-xl px-4 py-2.5 text-xs text-forest-deep font-medium focus:border-forest-deep focus:outline-none"
-                      >
-                        {rooms.map((room) => (
-                          <option key={room.id} value={room.slug}>
-                            {room.name} ({room.category})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="space-y-1">
-                        <label htmlFor="reserve-checkin" className="text-[10px] uppercase tracking-wider text-[#57635E] font-bold block">
-                          {labels.checkInLabel}
-                        </label>
-                        <input
-                          id="reserve-checkin"
-                          type="date"
-                          required
-                          value={checkIn}
-                          onChange={(e) => setCheckIn(e.target.value)}
-                          className="w-full bg-ivory/50 border border-stone-300 rounded-xl px-3 py-2 text-xs text-forest-deep focus:border-forest-deep focus:outline-none"
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <label htmlFor="reserve-checkout" className="text-[10px] uppercase tracking-wider text-[#57635E] font-bold block">
-                          {labels.checkOutLabel}
-                        </label>
-                        <input
-                          id="reserve-checkout"
-                          type="date"
-                          required
-                          value={checkOut}
-                          onChange={(e) => setCheckOut(e.target.value)}
-                          className="w-full bg-ivory/50 border border-stone-300 rounded-xl px-3 py-2 text-xs text-forest-deep focus:border-forest-deep focus:outline-none"
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <label htmlFor="reserve-guests" className="text-[10px] uppercase tracking-wider text-[#57635E] font-bold block">
-                          {labels.guestsLabel}
-                        </label>
-                        <select
-                          id="reserve-guests"
-                          value={guests}
-                          onChange={(e) => setGuests(Number(e.target.value))}
-                          className="w-full bg-ivory/50 border border-stone-300 rounded-xl px-3 py-2 text-xs text-forest-deep font-medium focus:border-forest-deep focus:outline-none"
-                        >
-                          {[1, 2, 3, 4, 5, 6, 8, 10].map((num) => (
-                            <option key={num} value={num}>
-                              {fillTemplate(labels.guestsOption, { jumlah: num })}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
+                <div className="space-y-4 pt-2 border-t border-stone-100">
+                  <div className="space-y-1">
+                    <label htmlFor="reserve-target-date" className="text-[10px] uppercase tracking-wider text-[#4A5852] font-bold block">
+                      {labels.targetDateLabel}
+                    </label>
+                    <input
+                      id="reserve-target-date"
+                      type="date"
+                      required
+                      value={targetDate}
+                      onChange={(e) => setTargetDate(e.target.value)}
+                      className="w-full min-h-[44px] bg-ivory/50 border border-stone-300 rounded-xl px-4 py-2.5 text-xs text-forest-deep focus:border-forest-deep focus-visible:ring-2 focus-visible:ring-forest-deep focus-visible:outline-none"
+                    />
                   </div>
-                ) : (
-                  <div className="space-y-4 pt-2 border-t border-stone-100">
-                    <div className="space-y-1">
-                      <label htmlFor="reserve-target-date" className="text-[10px] uppercase tracking-wider text-[#57635E] font-bold block">
-                        {labels.targetDateLabel}
-                      </label>
-                      <input
-                        id="reserve-target-date"
-                        type="date"
-                        required
-                        value={targetDate}
-                        onChange={(e) => setTargetDate(e.target.value)}
-                        className="w-full bg-ivory/50 border border-stone-300 rounded-xl px-4 py-2.5 text-xs text-forest-deep focus:border-forest-deep focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                )}
+                </div>
 
                 {/* Personal Information */}
                 <div className="space-y-3 pt-2 border-t border-stone-100">
                   <div className="space-y-1">
-                    <label htmlFor="reserve-name" className="text-[10px] uppercase tracking-wider text-[#57635E] font-bold block">
+                    <label htmlFor="reserve-name" className="text-[10px] uppercase tracking-wider text-[#4A5852] font-bold block">
                       {labels.nameLabel}
                     </label>
                     <input
@@ -247,13 +213,13 @@ export default function ReservePageClient({ rooms, content }: { rooms: Room[]; c
                       placeholder={labels.namePlaceholder}
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full bg-ivory/50 border border-stone-300 rounded-xl px-4 py-2.5 text-xs text-forest-deep placeholder:text-stone-400 focus:border-forest-deep focus:outline-none"
+                      className="w-full min-h-[44px] bg-ivory/50 border border-stone-300 rounded-xl px-4 py-2.5 text-xs text-forest-deep placeholder:text-stone-400 focus:border-forest-deep focus-visible:ring-2 focus-visible:ring-forest-deep focus-visible:outline-none"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label htmlFor="reserve-phone" className="text-[10px] uppercase tracking-wider text-[#57635E] font-bold block">
+                      <label htmlFor="reserve-phone" className="text-[10px] uppercase tracking-wider text-[#4A5852] font-bold block">
                         {labels.phoneLabel}
                       </label>
                       <input
@@ -263,11 +229,11 @@ export default function ReservePageClient({ rooms, content }: { rooms: Room[]; c
                         placeholder={labels.phonePlaceholder}
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        className="w-full bg-ivory/50 border border-stone-300 rounded-xl px-4 py-2.5 text-xs text-forest-deep placeholder:text-stone-400 focus:border-forest-deep focus:outline-none"
+                        className="w-full min-h-[44px] bg-ivory/50 border border-stone-300 rounded-xl px-4 py-2.5 text-xs text-forest-deep placeholder:text-stone-400 focus:border-forest-deep focus-visible:ring-2 focus-visible:ring-forest-deep focus-visible:outline-none"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor="reserve-email" className="text-[10px] uppercase tracking-wider text-[#57635E] font-bold block">
+                      <label htmlFor="reserve-email" className="text-[10px] uppercase tracking-wider text-[#4A5852] font-bold block">
                         {labels.emailLabel}
                       </label>
                       <input
@@ -277,13 +243,13 @@ export default function ReservePageClient({ rooms, content }: { rooms: Room[]; c
                         placeholder={labels.emailPlaceholder}
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="w-full bg-ivory/50 border border-stone-300 rounded-xl px-4 py-2.5 text-xs text-forest-deep placeholder:text-stone-400 focus:border-forest-deep focus:outline-none"
+                        className="w-full min-h-[44px] bg-ivory/50 border border-stone-300 rounded-xl px-4 py-2.5 text-xs text-forest-deep placeholder:text-stone-400 focus:border-forest-deep focus-visible:ring-2 focus-visible:ring-forest-deep focus-visible:outline-none"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label htmlFor="reserve-notes" className="text-[10px] uppercase tracking-wider text-[#57635E] font-bold block">
+                    <label htmlFor="reserve-notes" className="text-[10px] uppercase tracking-wider text-[#4A5852] font-bold block">
                       {labels.notesLabel}
                     </label>
                     <textarea
@@ -292,7 +258,7 @@ export default function ReservePageClient({ rooms, content }: { rooms: Room[]; c
                       placeholder={labels.notesPlaceholder}
                       value={specialRequests}
                       onChange={(e) => setSpecialRequests(e.target.value)}
-                      className="w-full bg-ivory/50 border border-stone-300 rounded-xl px-4 py-2.5 text-xs text-forest-deep placeholder:text-stone-400 focus:border-forest-deep focus:outline-none resize-none"
+                      className="w-full bg-ivory/50 border border-stone-300 rounded-xl px-4 py-2.5 text-xs text-forest-deep placeholder:text-stone-400 focus:border-forest-deep focus-visible:ring-2 focus-visible:ring-forest-deep focus-visible:outline-none resize-none"
                     />
                   </div>
                 </div>
@@ -302,7 +268,7 @@ export default function ReservePageClient({ rooms, content }: { rooms: Room[]; c
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full min-h-[44px] bg-forest-deep hover:bg-forest text-champagne hover:text-champagne-light py-4 rounded-xl text-xs font-bold uppercase tracking-[0.2em] shadow-lg transition-all flex items-center justify-center space-x-2 disabled:opacity-50"
+                    className="w-full min-h-[44px] bg-forest-deep hover:bg-forest text-champagne hover:text-champagne-light py-4 rounded-xl text-xs font-bold uppercase tracking-[0.2em] shadow-lg transition-all flex items-center justify-center space-x-2 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-forest-deep focus-visible:ring-offset-2 focus-visible:outline-none"
                   >
                     {isSubmitting ? (
                       <span>{labels.submittingLabel}</span>
@@ -313,11 +279,12 @@ export default function ReservePageClient({ rooms, content }: { rooms: Room[]; c
                       </>
                     )}
                   </button>
-                  <p className="text-[11px] text-charcoal/75 text-center pt-2">
+                  <p className="text-xs text-[#4A5852] text-center pt-2">
                     Pesan belum terkirim. Periksa dan kirim pesan di WhatsApp.
                   </p>
                 </div>
               </form>
+            )}
           </div>
 
           {/* Right Column: Accommodation Preview & Quick Concierge (5 cols) */}

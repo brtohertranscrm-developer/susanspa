@@ -38,8 +38,9 @@ export default function ExperiencesPageClient({ experiences, content }: { experi
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => setIsReserveModalOpen(true)}
-                  className="w-full bg-champagne hover:bg-champagne-light text-forest-deep py-2.5 rounded-xl font-semibold uppercase text-xs tracking-wider transition-colors"
+                  className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep py-2.5 rounded-xl font-semibold uppercase text-xs tracking-wider transition-colors focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
                 >
                   {content.reserveButtonLabel}
                 </button>
@@ -51,7 +52,11 @@ export default function ExperiencesPageClient({ experiences, content }: { experi
 
       <Footer />
       <WhatsAppCTA />
-      <ReservationModal isOpen={isReserveModalOpen} onClose={() => setIsReserveModalOpen(false)} />
+      <ReservationModal
+        isOpen={isReserveModalOpen}
+        onClose={() => setIsReserveModalOpen(false)}
+        preselectedType="event"
+      />
     </div>
   );
 }
