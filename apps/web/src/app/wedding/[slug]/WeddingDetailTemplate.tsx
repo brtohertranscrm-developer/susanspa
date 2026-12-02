@@ -74,8 +74,9 @@ export default function WeddingDetailTemplate({ pkg }: WeddingDetailTemplateProp
               {text.consultEyebrow}
             </span>
             <button
+              type="button"
               onClick={() => setIsReserveModalOpen(true)}
-              className="w-full bg-champagne hover:bg-champagne-light text-forest-deep font-bold uppercase tracking-wider text-xs py-3 px-6 rounded-full shadow-lg transition-colors flex items-center justify-center space-x-2"
+              className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep font-bold uppercase tracking-wider text-xs py-3 px-6 rounded-full shadow-lg transition-colors flex items-center justify-center space-x-2 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
             >
               <Calendar className="w-4 h-4" />
               <span>{text.consultButton}</span>
@@ -190,8 +191,9 @@ export default function WeddingDetailTemplate({ pkg }: WeddingDetailTemplateProp
 
               <div className="space-y-3 pt-2">
                 <button
+                  type="button"
                   onClick={() => setIsReserveModalOpen(true)}
-                  className="w-full bg-champagne hover:bg-champagne-light text-forest-deep py-3.5 rounded-full font-bold uppercase tracking-wider text-xs shadow-lg transition-colors flex items-center justify-center space-x-2"
+                  className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep py-3.5 rounded-full font-bold uppercase tracking-wider text-xs shadow-lg transition-colors flex items-center justify-center space-x-2 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
                 >
                   <Calendar className="w-4 h-4" />
                   <span>{text.proposalButton}</span>
@@ -203,7 +205,7 @@ export default function WeddingDetailTemplate({ pkg }: WeddingDetailTemplateProp
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full border border-champagne/50 text-champagne hover:bg-forest py-3 rounded-full font-semibold uppercase tracking-wider text-xs transition-colors flex items-center justify-center space-x-2 text-center"
+                  className="w-full min-h-[44px] border border-champagne/50 text-champagne hover:bg-forest py-3 rounded-full font-semibold uppercase tracking-wider text-xs transition-colors flex items-center justify-center space-x-2 text-center focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>{text.whatsappButton}</span>

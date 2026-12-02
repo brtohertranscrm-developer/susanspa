@@ -25,8 +25,9 @@ export default function EventsPageClient({ content }: { content: PageContent<typ
               <h2 className="font-serif text-3xl text-ivory">{card.title}</h2>
               <p className="text-xs text-ivory/70 leading-relaxed">{card.body}</p>
               <button
+                type="button"
                 onClick={() => setIsReserveModalOpen(true)}
-                className="bg-champagne hover:bg-champagne-light text-forest-deep px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-colors"
+                className="min-h-[44px] inline-flex items-center justify-center bg-champagne hover:bg-champagne-light text-forest-deep px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-colors focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
               >
                 {card.buttonLabel}
               </button>

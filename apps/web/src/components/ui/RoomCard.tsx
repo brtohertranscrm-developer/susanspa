@@ -109,9 +109,9 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room }) => {
             href={site.bookingEngineUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] bg-forest-deep hover:bg-forest text-champagne hover:text-champagne-light text-xs uppercase tracking-wider font-bold py-2.5 px-5 rounded-full transition-colors inline-flex items-center justify-center text-center"
+            className="min-h-[44px] bg-forest-deep hover:bg-forest text-champagne hover:text-champagne-light text-xs uppercase tracking-wider font-bold py-2.5 px-5 rounded-full transition-colors inline-flex items-center justify-center whitespace-nowrap text-center"
           >
-            Pesan Kamar
+            Book Now
           </a>
         </div>
       </div>

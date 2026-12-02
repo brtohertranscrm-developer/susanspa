@@ -101,13 +101,14 @@ export default function WeddingPageClient({ packages, content }: { packages: Wed
                 <div className="pt-2 flex items-center space-x-2">
                   <Link
                     href={`/wedding/${pkg.slug}`}
-                    className="flex-1 border border-champagne/40 hover:bg-forest text-ivory text-xs uppercase tracking-wider font-semibold py-2.5 rounded-xl text-center transition-colors"
+                    className="flex-1 min-h-[44px] inline-flex items-center justify-center border border-champagne/40 hover:bg-forest text-ivory text-xs uppercase tracking-wider font-semibold py-2.5 rounded-xl text-center transition-colors"
                   >
                     {content.detailButtonLabel}
                   </Link>
                   <button
+                    type="button"
                     onClick={() => handleInquire(pkg.slug)}
-                    className="bg-champagne hover:bg-champagne-light text-forest-deep text-xs uppercase tracking-wider font-bold py-2.5 px-4 rounded-xl transition-colors shadow-sm"
+                    className="min-h-[44px] inline-flex items-center justify-center whitespace-nowrap bg-champagne hover:bg-champagne-light text-forest-deep text-xs uppercase tracking-wider font-bold py-2.5 px-4 rounded-xl transition-colors shadow-sm focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
                   >
                     {content.consultButtonLabel}
                   </button>

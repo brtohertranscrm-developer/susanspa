@@ -19,7 +19,7 @@ interface BookingBarProps {
 
 export const BookingBar: React.FC<BookingBarProps> = ({
   onSearch,
-  ctaText = 'Cek Ketersediaan',
+  ctaText = 'Book Now',
 }) => {
   const defaults = getDefaultStayDates();
   const [checkIn, setCheckIn] = useState(defaults.checkIn);
@@ -99,7 +99,7 @@ export const BookingBar: React.FC<BookingBarProps> = ({
         <div>
           <button
             type="submit"
-            className="w-full bg-champagne hover:bg-champagne-light text-forest-deep py-2.5 px-6 rounded-xl font-bold uppercase tracking-[0.2em] text-xs flex items-center justify-center space-x-2 shadow-lg transition-all duration-300 transform hover:scale-[1.02]"
+            className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep py-2.5 px-6 rounded-xl font-bold uppercase tracking-[0.2em] text-xs flex items-center justify-center space-x-2 shadow-lg transition-all duration-300 transform hover:scale-[1.02]"
           >
             <span>{ctaText}</span>
             <ArrowRight className="w-3.5 h-3.5" />

@@ -65,8 +65,9 @@ export const TreatmentCard: React.FC<TreatmentCardProps> = ({ treatment, onBook 
         </div>
 
         <button
+          type="button"
           onClick={() => onBook && onBook(treatment.slug)}
-          className="w-full bg-champagne hover:bg-champagne-light text-forest-deep text-xs uppercase tracking-wider font-semibold py-2.5 rounded-xl transition-colors flex items-center justify-center"
+          className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep text-xs uppercase tracking-wider font-semibold py-2.5 rounded-xl transition-colors flex items-center justify-center focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
         >
           <span>{text.bookButton}</span>
         </button>

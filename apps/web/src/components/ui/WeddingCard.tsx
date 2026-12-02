@@ -64,10 +64,11 @@ export const WeddingCard: React.FC<WeddingCardProps> = ({ pkg, onInquire }) => {
         </div>
 
         <button
+          type="button"
           onClick={() => onInquire && onInquire(pkg.slug)}
-          className="w-full bg-champagne hover:bg-champagne-light text-forest-deep text-xs uppercase tracking-wider font-semibold py-3 rounded-xl transition-colors flex items-center justify-center shadow-md"
+          className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep text-xs uppercase tracking-wider font-semibold py-3 rounded-xl transition-colors flex items-center justify-center shadow-md focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
         >
-          <span>Konsultasi & Proposal Acara</span>
+          <span>Book Now</span>
         </button>
       </div>
     </div>

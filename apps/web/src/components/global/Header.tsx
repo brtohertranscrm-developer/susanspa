@@ -73,14 +73,14 @@ export const Header: React.FC<HeaderProps> = () => {
             </Link>
           </div>
 
-          {/* Right: Reserve CTA */}
+          {/* Right: Book Now CTA */}
           <div className="flex items-center justify-end">
             <a
               href={site.bookingEngineUrl}
               target="_blank"
               rel="noopener noreferrer"
               className={cn(
-                'border border-white/75 hover:border-white text-white px-4 sm:px-6 py-2 min-h-[44px] inline-flex items-center justify-center rounded-sm text-[10px] sm:text-xs font-medium uppercase tracking-[0.2em] transition-all duration-300',
+                'border border-white/75 hover:border-white text-white px-4 sm:px-6 py-2 min-h-[44px] inline-flex items-center justify-center whitespace-nowrap rounded-sm text-[10px] sm:text-xs font-medium uppercase tracking-[0.2em] transition-all duration-300',
                 isScrolled
                   ? 'bg-transparent hover:bg-white/10'
                   : 'bg-forest-deep/75 hover:bg-forest-deep'

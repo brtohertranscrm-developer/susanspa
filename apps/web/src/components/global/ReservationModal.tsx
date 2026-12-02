@@ -189,7 +189,7 @@ const ReservationModalContent: React.FC<ReservationModalProps> = ({
                 className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep py-3.5 px-6 rounded-full font-bold uppercase tracking-[0.18em] text-xs flex items-center justify-center gap-2 transition-colors shadow-md focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
               >
                 <Calendar className="w-4 h-4" />
-                <span>Pesan Kamar di Booking Engine</span>
+                <span>Book Now</span>
               </a>
               <p className="text-xs text-ivory/80 text-center">
                 Tautan akan membuka halaman booking resmi SwiftBook di tab baru.

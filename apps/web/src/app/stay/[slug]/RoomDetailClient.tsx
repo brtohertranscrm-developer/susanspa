@@ -66,7 +66,7 @@ export default function RoomDetailClient({ room, rooms }: { room: Room; rooms: R
               rel="noopener noreferrer"
               className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep font-semibold uppercase tracking-wider text-xs py-2.5 px-5 rounded-xl shadow-lg transition-colors flex items-center justify-center"
             >
-              <span>Inquire Stay Dates</span>
+              <span>Book Now</span>
             </a>
           </div>
         </div>
@@ -169,7 +169,7 @@ export default function RoomDetailClient({ room, rooms }: { room: Room; rooms: R
                   className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep py-3.5 px-5 rounded-full font-semibold uppercase tracking-wider text-xs shadow-lg transition-colors flex items-center justify-center space-x-2"
                 >
                   <Calendar className="w-4 h-4" />
-                  <span>Reserve This Category</span>
+                  <span>Book Now</span>
                 </a>
 
                 <a

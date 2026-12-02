@@ -169,7 +169,7 @@ export default function ReservePageClient({ rooms, content }: { rooms: Room[]; c
                     className="w-full min-h-[44px] bg-forest-deep hover:bg-forest text-champagne hover:text-champagne-light py-4 px-6 rounded-xl text-xs font-bold uppercase tracking-[0.2em] shadow-lg transition-colors flex items-center justify-center space-x-2 focus-visible:ring-2 focus-visible:ring-forest-deep focus-visible:ring-offset-2 focus-visible:outline-none"
                   >
                     <Calendar className="w-4 h-4" />
-                    <span>Pesan Kamar Sekarang</span>
+                    <span>Book Now</span>
                   </a>
                   <p className="text-xs text-[#4A5852] text-center">
                     Tautan akan membuka halaman booking resmi SwiftBook di tab baru.

@@ -18,7 +18,7 @@ export const uiText = page(
       text('breadcrumb', 'Awal jejak halaman', 'Kamar'),
       text('fallbackDescription', 'Deskripsi singkat bila kosong', 'Pilihan akomodasi eksklusif di Susan Spa & Resort.'),
       text('availabilityEyebrow', 'Label kotak reservasi', 'Ketersediaan & Reservasi'),
-      text('reserveButton', 'Tombol reservasi', 'Reservasi Kamar Ini'),
+      text('reserveButton', 'Tombol reservasi', 'Book Now'),
       text('capacityLabel', 'Label kapasitas', 'Kapasitas Tamu'),
       text('sizeLabel', 'Label luas', 'Luas Kamar'),
       text('bedLabel', 'Label kasur', 'Tipe Kasur'),
@@ -41,7 +41,7 @@ export const uiText = page(
       text('checkTitle', 'Judul cek ketersediaan', 'Rencanakan Menginap Anda'),
       text('checkInLabel', 'Label check-in', 'Tanggal Check-In'),
       text('checkOutLabel', 'Label check-out', 'Tanggal Check-Out'),
-      text('checkButton', 'Tombol cek ketersediaan', 'Cek Ketersediaan Kamar'),
+      text('checkButton', 'Tombol cek ketersediaan', 'Book Now'),
       text('whatsappButton', 'Tombol WhatsApp', 'Konsultasi via WhatsApp'),
       textarea('whatsappMessage', 'Pesan WhatsApp', 'Halo Susan Spa & Resort, saya ingin reservasi untuk kamar {nama}.', {
         description: '{nama} diganti nama kamar.',
@@ -54,14 +54,14 @@ export const uiText = page(
     group('treatmentCard', 'Kartu perawatan spa', [
       text('duration', 'Teks durasi', '{menit} Menit Perawatan', { description: '{menit} diganti durasi.' }),
       text('benefitsHeading', 'Judul manfaat', 'Manfaat Utama'),
-      text('bookButton', 'Tombol reservasi', 'Reservasi Perawatan'),
+      text('bookButton', 'Tombol reservasi', 'Book Now'),
     ]),
     group('weddingDetail', 'Halaman detail paket wedding', [
       text('back', 'Tautan kembali', 'Kembali ke Pilihan Paket Pernikahan'),
       text('breadcrumb', 'Awal jejak halaman', 'Pernikahan'),
       text('eyebrow', 'Label di atas judul', 'PERNIKAHAN & PERAYAAN SAKRAL'),
       text('consultEyebrow', 'Label kotak konsultasi', 'KONSULTASI PERNIKAHAN'),
-      text('consultButton', 'Tombol konsultasi', 'Konsultasi Pernikahan'),
+      text('consultButton', 'Tombol konsultasi', 'Book Now'),
       text('capacityLabel', 'Label kapasitas', 'Kapasitas Tamu'),
       text('capacityFallback', 'Kapasitas bila kosong', 'Sesuai reservasi'),
       text('venueLabel', 'Label venue', 'Venue Utama'),
@@ -72,7 +72,7 @@ export const uiText = page(
       text('inclusionsHeading', 'Judul inklusi', 'Fasilitas & Inklusi Paket'),
       text('ctaTitle', 'Judul kotak ajakan', 'Rencanakan Momen Bahagia Anda'),
       textarea('ctaBody', 'Isi kotak ajakan', 'Konsultasikan konsep pernikahan impian Anda bersama tim wedding coordinator Susan Spa & Resort.'),
-      text('proposalButton', 'Tombol proposal', 'Ajukan Konsultasi & Proposal'),
+      text('proposalButton', 'Tombol proposal', 'Book Now'),
       text('whatsappButton', 'Tombol WhatsApp', 'Chat WhatsApp Wedding Specialist'),
       textarea('whatsappMessage', 'Pesan WhatsApp', 'Halo Susan Spa & Resort, saya tertarik berkonsultasi mengenai {nama}.', {
         description: '{nama} diganti nama paket.',
@@ -170,5 +170,5 @@ export const formText = page(
       text('errorMessage', 'Pesan bila gagal terkirim', 'Permintaan reservasi belum dapat dikirim. Silakan coba kembali.'),
     ]),
   ],
-  'Judul, label kolom, dan pesan pada jendela reservasi yang muncul dari tombol Reserve di semua halaman.',
+  'Judul, label kolom, dan pesan pada jendela reservasi yang muncul dari tombol Book Now di semua halaman.',
 )

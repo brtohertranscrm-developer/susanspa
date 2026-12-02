@@ -258,13 +258,13 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
             />
           </Link>
 
-          {/* Right Action: Reserve CTA */}
+          {/* Right Action: Book Now CTA */}
           <a
             href={site.bookingEngineUrl}
             target="_blank"
             rel="noopener noreferrer"
             onClick={onClose}
-            className="border border-forest-deep text-forest-deep hover:bg-forest-deep hover:text-white px-5 sm:px-6 py-2 rounded-full text-xs font-bold uppercase tracking-[0.2em] transition-all duration-300 min-h-[44px] inline-flex items-center justify-center focus-visible:ring-2 focus-visible:ring-champagne focus-visible:outline-none"
+            className="border border-forest-deep text-forest-deep hover:bg-forest-deep hover:text-white px-5 sm:px-6 py-2 rounded-full text-xs font-bold uppercase tracking-[0.2em] transition-all duration-300 min-h-[44px] inline-flex items-center justify-center whitespace-nowrap focus-visible:ring-2 focus-visible:ring-champagne focus-visible:outline-none"
           >
             {header.reserveLabel}
           </a>

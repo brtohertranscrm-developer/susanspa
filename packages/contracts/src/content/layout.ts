@@ -28,7 +28,7 @@ export const siteLayout = page(
     ]),
     group('header', 'Header', [
       text('menuLabel', 'Teks tombol menu', 'Resort'),
-      text('reserveLabel', 'Teks tombol reservasi', 'Reserve'),
+      text('reserveLabel', 'Teks tombol reservasi', 'Book Now'),
     ]),
     group('menu', 'Menu layar penuh', [
       list(

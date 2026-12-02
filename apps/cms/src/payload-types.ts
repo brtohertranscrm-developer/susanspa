@@ -1526,7 +1526,7 @@ export interface UiText {
   createdAt?: string | null;
 }
 /**
- * Judul, label kolom, dan pesan pada jendela reservasi yang muncul dari tombol Reserve di semua halaman. Perubahan tampil di website paling lama 5 menit setelah disimpan.
+ * Judul, label kolom, dan pesan pada jendela reservasi yang muncul dari tombol Book Now di semua halaman. Perubahan tampil di website paling lama 5 menit setelah disimpan.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-text".

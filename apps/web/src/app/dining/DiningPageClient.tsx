@@ -51,7 +51,7 @@ export default function DiningPageClient({ venues, content }: { venues: DiningVe
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center space-x-2 bg-champagne hover:bg-champagne-light text-forest-deep px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider transition-colors shadow-lg"
+                className="inline-flex min-h-[44px] items-center space-x-2 bg-champagne hover:bg-champagne-light text-forest-deep px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider transition-colors shadow-lg focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>{content.reserveButtonLabel}</span>
