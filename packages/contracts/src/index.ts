@@ -2,6 +2,9 @@ import { z } from 'zod'
 export { websiteImageSlots, type WebsiteImageSlot } from './website-images.js'
 export { imageKitImageUrl, type MediaDimensions } from './media.js'
 
+export const BOOKING_ENGINE_URL =
+  'https://www.swiftbook.io/inst/#home?propertyId=981MD1UmqP8hXBLdxREAKLq72VNuWEjovrRWUtqNRiYp20koFG972TU4ODU=&JDRN=Y'
+
 export const inquiryTypes = ['room', 'spa', 'wedding', 'event', 'general'] as const
 
 export const inquirySubmissionSchema = z

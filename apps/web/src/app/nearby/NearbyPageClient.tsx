@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { MapPin, Navigation, ArrowRight } from 'lucide-react';
@@ -9,17 +9,15 @@ import { useUiText } from '@/components/global/SiteContentProvider';
 import { Header } from '@/components/global/Header';
 import { PageHero } from '@/components/global/PageHero';
 import { Footer } from '@/components/global/Footer';
-import { ReservationModal } from '@/components/global/ReservationModal';
 import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
 import type { NearbyDestination } from '@/types';
 
 export default function NearbyPageClient({ destinations, content }: { destinations: NearbyDestination[]; content: PageContent<typeof nearbyPage> }) {
   const ui = useUiText();
-  const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header />
 
       {/* Hero Header */}
       <PageHero slot="nearbyHero" hero={content.hero} />
@@ -89,10 +87,6 @@ export default function NearbyPageClient({ destinations, content }: { destinatio
 
       <Footer />
       <WhatsAppCTA />
-      <ReservationModal
-        isOpen={isReserveModalOpen}
-        onClose={() => setIsReserveModalOpen(false)}
-      />
     </div>
   );
 }

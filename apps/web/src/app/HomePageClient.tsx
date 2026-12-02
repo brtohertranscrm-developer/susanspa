@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -10,7 +10,6 @@ import {
 import { Header } from '@/components/global/Header';
 import { Footer } from '@/components/global/Footer';
 import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
-import { ReservationModal } from '@/components/global/ReservationModal';
 import { FeaturedRoomsCarousel } from '@/components/ui/FeaturedRoomsCarousel';
 import { BestOfShowcase } from '@/components/ui/BestOfShowcase';
 import { useSiteConfig } from '@/components/global/SiteConfigProvider';
@@ -22,15 +21,6 @@ import type { Room } from '@/types';
 export default function HomePageClient({ rooms, content }: { rooms: Room[]; content: PageContent<typeof homePage> }) {
   const site = useSiteConfig();
   const ui = useUiText();
-  const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
-  const [modalRoomSlug, setModalRoomSlug] = useState<string | undefined>();
-  const [modalType, setModalType] = useState<'room' | 'spa' | 'wedding' | 'event'>('room');
-
-  const handleOpenReserve = (type: 'room' | 'spa' | 'wedding' | 'event' = 'room', roomSlug?: string) => {
-    setModalType(type);
-    setModalRoomSlug(roomSlug);
-    setIsReserveModalOpen(true);
-  };
 
   // Kamar unggulan mengikuti urutan slug di CMS. Slug yang tidak cocok dilewati.
   const featuredRooms = content.featuredRooms
@@ -43,7 +33,7 @@ export default function HomePageClient({ rooms, content }: { rooms: Room[]; cont
   return (
     <div className="min-h-screen bg-white text-[#14241E] font-sans selection:bg-champagne selection:text-forest-deep">
       {/* Global Navigation Header */}
-      <Header rooms={rooms} onOpenReserve={() => handleOpenReserve('room')} />
+      <Header rooms={rooms} />
 
       {/* ========================================================================= */}
       {/* 01: HERO SECTION (Refined Altitude Arrival with Seamless Booking Bar) */}
@@ -192,15 +182,6 @@ export default function HomePageClient({ rooms, content }: { rooms: Room[]; cont
 
       {/* Floating WhatsApp Action Button */}
       <WhatsAppCTA />
-
-      {/* Interactive Reservation Modal */}
-      <ReservationModal
-        isOpen={isReserveModalOpen}
-        onClose={() => setIsReserveModalOpen(false)}
-        rooms={rooms}
-        preselectedRoomSlug={modalRoomSlug}
-        preselectedType={modalType}
-      />
     </div>
   );
 }

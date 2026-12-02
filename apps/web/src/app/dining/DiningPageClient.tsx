@@ -1,24 +1,22 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import { MessageCircle } from 'lucide-react';
 import { fillTemplate, type diningPage, type PageContent } from '@susan/contracts/content';
 import { Header } from '@/components/global/Header';
 import { PageHero } from '@/components/global/PageHero';
 import { Footer } from '@/components/global/Footer';
-import { ReservationModal } from '@/components/global/ReservationModal';
 import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
 import { useSiteConfig } from '@/components/global/SiteConfigProvider';
 import type { DiningVenue } from '@/types';
 
 export default function DiningPageClient({ venues, content }: { venues: DiningVenue[]; content: PageContent<typeof diningPage> }) {
   const site = useSiteConfig();
-  const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header />
 
       <PageHero slot="diningHero" hero={content.hero} />
 
@@ -65,7 +63,6 @@ export default function DiningPageClient({ venues, content }: { venues: DiningVe
 
       <Footer />
       <WhatsAppCTA message={content.whatsappMessage} />
-      <ReservationModal isOpen={isReserveModalOpen} onClose={() => setIsReserveModalOpen(false)} />
     </div>
   );
 }

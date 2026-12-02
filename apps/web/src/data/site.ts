@@ -1,9 +1,12 @@
+import { BOOKING_ENGINE_URL } from '@susan/contracts';
+
 export interface SiteConfig {
   name: string;
   tagline: string;
   description: string;
   altitudeMeters: number;
   locationName: string;
+  bookingEngineUrl: string;
   address: {
     street: string;
     village: string;
@@ -43,6 +46,7 @@ export const SITE_CONFIG: SiteConfig = {
     'Susan Spa & Resort menyambut Anda di kawasan sejuk Bandungan, Semarang, pada ketinggian sekitar 1.100 meter di atas permukaan laut. Menghadirkan perpaduan ketenangan alam pegunungan, relaksasi spa herbal khas Jawa, kenyamanan akomodasi keluarga, serta keindahan kapel kaca La Kana untuk momen berharga Anda.',
   altitudeMeters: 1100,
   locationName: 'Bandungan, Kabupaten Semarang',
+  bookingEngineUrl: BOOKING_ENGINE_URL,
   address: {
     street: 'Jalan Gintungan Utara Piyoto',
     village: 'Deso, Jetis',

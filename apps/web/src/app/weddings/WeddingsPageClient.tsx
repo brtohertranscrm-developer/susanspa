@@ -42,7 +42,7 @@ export default function WeddingsPageClient({ packages }: { packages: WeddingPack
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header />
 
       {/* Hero */}
       <section className="relative h-screen min-h-screen flex flex-col justify-center overflow-hidden bg-black">

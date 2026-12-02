@@ -13,7 +13,7 @@ export default function EventsPageClient({ content }: { content: PageContent<typ
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header />
 
       <PageHero slot="eventsHero" hero={content.hero} />
 

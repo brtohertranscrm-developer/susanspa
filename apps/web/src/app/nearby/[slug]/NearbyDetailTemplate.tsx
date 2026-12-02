@@ -1,13 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { MapPin, Navigation, ArrowLeft, ArrowRight, Lightbulb, Hotel } from 'lucide-react';
 import { Header } from '@/components/global/Header';
 import { Footer } from '@/components/global/Footer';
-import { ReservationModal } from '@/components/global/ReservationModal';
 import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
+import { useSiteConfig } from '@/components/global/SiteConfigProvider';
 import { fillTemplate } from '@susan/contracts/content';
 import { useUiText } from '@/components/global/SiteContentProvider';
 import type { NearbyDestination } from '@/types';
@@ -17,19 +17,19 @@ interface NearbyDetailTemplateProps {
 }
 
 export default function NearbyDetailTemplate({ destination }: NearbyDetailTemplateProps) {
+  const site = useSiteConfig();
   const { nearby: text } = useUiText();
-  const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header />
 
       {/* Breadcrumb Navigation Bar */}
       <div className="pt-28 pb-4 bg-forest-deep text-ivory border-b border-champagne/20">
         <div className="max-w-wide mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs">
           <Link
             href="/nearby"
-            className="inline-flex items-center space-x-2 text-champagne hover:text-champagne-light transition-colors"
+            className="inline-flex items-center space-x-2 text-champagne hover:text-champagne-light transition-colors min-h-[44px]"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{text.back}</span>
@@ -73,20 +73,22 @@ export default function NearbyDetailTemplate({ destination }: NearbyDetailTempla
                 href={destination.mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-champagne hover:bg-champagne-light text-forest-deep px-8 py-3.5 rounded-full font-bold uppercase tracking-[0.2em] text-xs shadow-lg transition-transform hover:scale-105 inline-flex items-center space-x-2"
+                className="min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep px-8 py-3.5 rounded-full font-bold uppercase tracking-[0.2em] text-xs shadow-lg transition-transform hover:scale-105 inline-flex items-center space-x-2"
               >
                 <Navigation className="w-4 h-4" />
                 <span>{text.mapsButton}</span>
               </a>
             )}
 
-            <button
-              onClick={() => setIsReserveModalOpen(true)}
-              className="border border-champagne/50 hover:bg-forest text-champagne px-8 py-3.5 rounded-full font-semibold uppercase tracking-wider text-xs transition-colors inline-flex items-center space-x-2"
+            <a
+              href={site.bookingEngineUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] bg-forest-deep/75 border border-champagne/60 hover:bg-forest text-champagne px-8 py-3.5 rounded-full font-semibold uppercase tracking-wider text-xs transition-colors inline-flex items-center space-x-2"
             >
               <Hotel className="w-4 h-4" />
               <span>{text.stayButton}</span>
-            </button>
+            </a>
           </div>
         </div>
       </section>
@@ -166,20 +168,22 @@ export default function NearbyDetailTemplate({ destination }: NearbyDetailTempla
                     href={destination.mapUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full bg-champagne hover:bg-champagne-light text-forest-deep py-3.5 rounded-full font-bold uppercase tracking-wider text-xs shadow-lg transition-colors flex items-center justify-center space-x-2 text-center"
+                    className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep py-3.5 px-5 rounded-full font-bold uppercase tracking-wider text-xs shadow-lg transition-colors flex items-center justify-center space-x-2 text-center"
                   >
                     <Navigation className="w-4 h-4" />
                     <span>{text.openMapsButton}</span>
                   </a>
                 )}
 
-                <button
-                  onClick={() => setIsReserveModalOpen(true)}
-                  className="w-full border border-champagne/50 text-champagne hover:bg-forest py-3.5 rounded-full font-semibold uppercase tracking-wider text-xs transition-colors flex items-center justify-center space-x-2 text-center"
+                <a
+                  href={site.bookingEngineUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full min-h-[44px] border border-champagne/50 text-champagne hover:bg-forest py-3.5 px-5 rounded-full font-semibold uppercase tracking-wider text-xs transition-colors flex items-center justify-center space-x-2 text-center"
                 >
                   <Hotel className="w-4 h-4" />
                   <span>{text.stayButton}</span>
-                </button>
+                </a>
               </div>
             </div>
           </div>
@@ -199,7 +203,7 @@ export default function NearbyDetailTemplate({ destination }: NearbyDetailTempla
           <div className="pt-2 flex justify-center gap-4">
             <Link
               href="/rooms"
-              className="bg-champagne hover:bg-champagne-light text-forest-deep px-8 py-3.5 rounded-full font-bold uppercase tracking-[0.2em] text-xs shadow-lg transition-transform hover:scale-105 inline-flex items-center space-x-2"
+              className="min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep px-8 py-3.5 rounded-full font-bold uppercase tracking-[0.2em] text-xs shadow-lg transition-transform hover:scale-105 inline-flex items-center space-x-2"
             >
               <span>{text.bannerButton}</span>
               <ArrowRight className="w-4 h-4" />
@@ -210,10 +214,6 @@ export default function NearbyDetailTemplate({ destination }: NearbyDetailTempla
 
       <Footer />
       <WhatsAppCTA />
-      <ReservationModal
-        isOpen={isReserveModalOpen}
-        onClose={() => setIsReserveModalOpen(false)}
-      />
     </div>
   );
 }

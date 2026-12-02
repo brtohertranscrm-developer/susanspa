@@ -6,14 +6,15 @@ import Image from 'next/image';
 import { Users, Maximize2, BedDouble, CheckCircle2, ArrowUpRight } from 'lucide-react';
 import { Room } from '@/types';
 import { roomCapacity, roomCategoryLabel } from '@/lib/room-display';
+import { useSiteConfig } from '@/components/global/SiteConfigProvider';
 import { useUiText } from '@/components/global/SiteContentProvider';
 
 interface RoomCardProps {
   room: Room;
-  onInquire?: (roomSlug: string) => void;
 }
 
-export const RoomCard: React.FC<RoomCardProps> = ({ room, onInquire }) => {
+export const RoomCard: React.FC<RoomCardProps> = ({ room }) => {
+  const site = useSiteConfig();
   const { roomCard: text } = useUiText();
   return (
     <div className="group bg-white border border-stone-200/90 hover:border-champagne/80 overflow-hidden transition-all duration-500 flex flex-col h-full hover:-translate-y-1">
@@ -98,18 +99,20 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room, onInquire }) => {
         <div className="flex items-center space-x-2 pt-2">
           <Link
             href={`/rooms/${room.slug}`}
-            className="flex-1 border border-stone-300 hover:border-forest text-forest hover:bg-forest hover:text-ivory text-xs uppercase tracking-wider font-semibold py-2.5 rounded-full text-center transition-all duration-300 flex items-center justify-center space-x-1"
+            className="flex-1 min-h-[44px] border border-stone-300 hover:border-forest text-forest hover:bg-forest hover:text-ivory text-xs uppercase tracking-wider font-semibold py-2.5 px-3 rounded-full text-center transition-all duration-300 flex items-center justify-center space-x-1"
           >
             <span>{text.detailButton}</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
 
-          <button
-            onClick={() => onInquire && onInquire(room.slug)}
-            className="bg-forest-deep hover:bg-forest text-champagne hover:text-champagne-light text-xs uppercase tracking-wider font-bold py-2.5 px-5 rounded-full transition-colors"
+          <a
+            href={site.bookingEngineUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] bg-forest-deep hover:bg-forest text-champagne hover:text-champagne-light text-xs uppercase tracking-wider font-bold py-2.5 px-5 rounded-full transition-colors inline-flex items-center justify-center text-center"
           >
             Pesan Kamar
-          </button>
+          </a>
         </div>
       </div>
     </div>

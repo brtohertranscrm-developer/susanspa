@@ -6,15 +6,12 @@ import Image from 'next/image';
 import { Header } from '@/components/global/Header';
 import { Footer } from '@/components/global/Footer';
 import { RoomCard } from '@/components/ui/RoomCard';
-import { ReservationModal } from '@/components/global/ReservationModal';
 import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
 import type { Room } from '@/types';
 import { roomCategoryLabel } from '@/lib/room-display';
 
 export default function StayPageClient({ rooms }: { rooms: Room[] }) {
   const [activeCategory, setActiveCategory] = useState<string>('All');
-  const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
-  const [selectedRoomSlug, setSelectedRoomSlug] = useState<string | undefined>();
 
   const categories = [...new Set(rooms.map((room) => room.category))];
 
@@ -22,14 +19,9 @@ export default function StayPageClient({ rooms }: { rooms: Room[] }) {
     ? rooms
     : rooms.filter((room) => room.category === activeCategory);
 
-  const handleInquire = (slug: string) => {
-    setSelectedRoomSlug(slug);
-    setIsReserveModalOpen(true);
-  };
-
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header rooms={rooms} onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header rooms={rooms} />
 
       {/* Hero Header */}
       <section className="relative h-screen min-h-screen flex flex-col justify-center overflow-hidden bg-black">
@@ -73,7 +65,7 @@ export default function StayPageClient({ rooms }: { rooms: Room[] }) {
               key={cat}
               onClick={() => setActiveCategory(cat)}
               aria-pressed={activeCategory === cat}
-              className={`px-6 py-2.5 rounded-full text-xs uppercase tracking-wider font-semibold transition-all ${
+              className={`px-6 py-2.5 min-h-[44px] rounded-full text-xs uppercase tracking-wider font-semibold transition-all ${
                 activeCategory === cat
                   ? 'bg-forest-deep text-champagne border border-champagne shadow-lg'
                   : 'bg-ivory-warm text-charcoal/80 hover:text-forest border border-stone/30'
@@ -87,19 +79,13 @@ export default function StayPageClient({ rooms }: { rooms: Room[] }) {
         {/* Room Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredRooms.map((room) => (
-            <RoomCard key={room.id} room={room} onInquire={handleInquire} />
+            <RoomCard key={room.id} room={room} />
           ))}
         </div>
       </section>
 
       <Footer />
       <WhatsAppCTA />
-      <ReservationModal
-        isOpen={isReserveModalOpen}
-        onClose={() => setIsReserveModalOpen(false)}
-        rooms={rooms}
-        preselectedRoomSlug={selectedRoomSlug}
-      />
     </div>
   );
 }

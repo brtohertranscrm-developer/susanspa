@@ -16,8 +16,8 @@ import type { facilitiesPage, PageContent } from '@susan/contracts/content';
 import { Header } from '@/components/global/Header';
 import { PageHero } from '@/components/global/PageHero';
 import { Footer } from '@/components/global/Footer';
-import { ReservationModal } from '@/components/global/ReservationModal';
 import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
+import { useSiteConfig } from '@/components/global/SiteConfigProvider';
 import type { FacilityGroup } from '@/data/facilities';
 
 const CATEGORY_ICONS = {
@@ -29,7 +29,7 @@ const CATEGORY_ICONS = {
 };
 
 export default function FacilitiesPageClient({ facilityGroups, content }: { facilityGroups: FacilityGroup[]; content: PageContent<typeof facilitiesPage> }) {
-  const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
+  const site = useSiteConfig();
   const [activeCategory, setActiveCategory] = useState<string>('All');
 
   const filteredGroups =
@@ -39,7 +39,7 @@ export default function FacilitiesPageClient({ facilityGroups, content }: { faci
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header />
 
       {/* Hero Header */}
       <PageHero slot="facilitiesHero" hero={content.hero} />
@@ -168,23 +168,21 @@ export default function FacilitiesPageClient({ facilityGroups, content }: { faci
             {content.cta.intro}
           </p>
           <div className="pt-2">
-            <button
-              onClick={() => setIsReserveModalOpen(true)}
-              className="bg-champagne hover:bg-champagne-light text-forest-deep px-8 py-3.5 rounded-full font-bold uppercase tracking-[0.2em] text-xs shadow-lg transition-transform hover:scale-105 inline-flex items-center space-x-2"
+            <a
+              href={site.bookingEngineUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep px-8 py-3.5 rounded-full font-bold uppercase tracking-[0.2em] text-xs shadow-lg transition-transform hover:scale-105 inline-flex items-center space-x-2"
             >
               <Calendar className="w-4 h-4" />
               <span>{content.ctaButtonLabel}</span>
-            </button>
+            </a>
           </div>
         </div>
       </section>
 
       <Footer />
       <WhatsAppCTA />
-      <ReservationModal
-        isOpen={isReserveModalOpen}
-        onClose={() => setIsReserveModalOpen(false)}
-      />
     </div>
   );
 }

@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Header } from '@/components/global/Header';
 import { Footer } from '@/components/global/Footer';
-import { ReservationModal } from '@/components/global/ReservationModal';
 import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
 import type { journalPage, PageContent } from '@susan/contracts/content';
 import type { JournalArticle } from '@/types';
@@ -18,11 +17,9 @@ export default function JournalPageClient({
   articles: JournalArticle[];
   content: PageContent<typeof journalPage>;
 }) {
-  const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
-
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header />
 
       <section className="pt-32 pb-16 bg-forest-deep text-ivory text-center">
         <div className="max-w-4xl mx-auto px-4 space-y-3">
@@ -73,7 +70,6 @@ export default function JournalPageClient({
 
       <Footer />
       <WhatsAppCTA />
-      <ReservationModal isOpen={isReserveModalOpen} onClose={() => setIsReserveModalOpen(false)} />
     </div>
   );
 }

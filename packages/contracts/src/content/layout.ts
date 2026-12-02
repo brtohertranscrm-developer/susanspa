@@ -1,3 +1,4 @@
+import { BOOKING_ENGINE_URL } from '../index.js'
 import { checkbox, group, image, list, page, select, text, textarea } from './schema.js'
 
 const link = (labelDefault = '', hrefDefault = '/') => [text('label', 'Teks', labelDefault), text('href', 'Alamat tujuan', hrefDefault)] as const
@@ -45,7 +46,7 @@ export const siteLayout = page(
               { label: 'Semua Kamar & Villa', href: '/rooms' },
               { label: 'Villa Kolam Renang Privat', href: '/rooms' },
               { label: 'Suite Keluarga & Mewah', href: '/rooms' },
-              { label: 'Reservasi Menginap', href: '/reserve' },
+              { label: 'Reservasi Menginap', href: BOOKING_ENGINE_URL },
             ],
           },
           {

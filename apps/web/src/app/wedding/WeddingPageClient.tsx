@@ -30,7 +30,7 @@ export default function WeddingPageClient({ packages, content }: { packages: Wed
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header onOpenReserve={() => handleInquire()} />
+      <Header />
 
       {/* Hero Visual: La Kana Chapel + Mountain Background */}
       <PageHero slot="weddingHero" hero={content.hero} target="#packages" />

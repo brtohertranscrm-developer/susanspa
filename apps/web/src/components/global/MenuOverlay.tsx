@@ -30,7 +30,6 @@ import { cn } from '@/lib/utils';
 interface MenuOverlayProps {
   isOpen: boolean;
   onClose: () => void;
-  onOpenReserve?: () => void;
 }
 
 interface WeatherData {
@@ -49,10 +48,37 @@ const PROPERTY_ICONS = {
   spa: Flower2,
 };
 
+const isExternalHref = (href: string) => /^https?:\/\//.test(href);
+
+// Pertahankan redirect ke booking engine meski data menu di CMS masih menunjuk /reserve.
+const resolveMenuHref = (href: string | undefined, bookingEngineUrl: string) => {
+  if (!href) return '#';
+  return href === '/reserve' ? bookingEngineUrl : href;
+};
+
+interface MenuLinkProps extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
+  href: string;
+  children: React.ReactNode;
+}
+
+const MenuLink: React.FC<MenuLinkProps> = ({ href, children, ...props }) => {
+  if (isExternalHref(href)) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" {...props}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} {...props}>
+      {children}
+    </Link>
+  );
+};
+
 export const MenuOverlay: React.FC<MenuOverlayProps> = ({
   isOpen,
   onClose,
-  onOpenReserve,
 }) => {
   const site = useSiteConfig();
   const { logos, header, menu } = useLayoutContent();
@@ -170,10 +196,16 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
   const menuCategories = menu.categories.map((category, index) => ({
     id: String(index),
     label: category.label,
-    href: category.href,
-    subItems: category.links,
+    href: resolveMenuHref(category.href, site.bookingEngineUrl),
+    subItems: category.links.map((item) => ({
+      ...item,
+      href: resolveMenuHref(item.href, site.bookingEngineUrl),
+    })),
   }));
-  const subLinks = menu.quickLinks;
+  const subLinks = menu.quickLinks.map((item) => ({
+    ...item,
+    href: resolveMenuHref(item.href, site.bookingEngineUrl),
+  }));
 
   const activeCategory =
     menuCategories.find((cat) => cat.id === activeCategoryId) ??
@@ -227,15 +259,15 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
           </Link>
 
           {/* Right Action: Reserve CTA */}
-          <button
-            onClick={() => {
-              onClose();
-              if (onOpenReserve) onOpenReserve();
-            }}
-            className="border border-forest-deep text-forest-deep hover:bg-forest-deep hover:text-white px-5 sm:px-6 py-2 rounded-full text-xs font-bold uppercase tracking-[0.2em] transition-all duration-300 min-h-[44px] flex items-center justify-center focus-visible:ring-2 focus-visible:ring-champagne focus-visible:outline-none"
+          <a
+            href={site.bookingEngineUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onClose}
+            className="border border-forest-deep text-forest-deep hover:bg-forest-deep hover:text-white px-5 sm:px-6 py-2 rounded-full text-xs font-bold uppercase tracking-[0.2em] transition-all duration-300 min-h-[44px] inline-flex items-center justify-center focus-visible:ring-2 focus-visible:ring-champagne focus-visible:outline-none"
           >
             {header.reserveLabel}
-          </button>
+          </a>
         </div>
       </div>
 
@@ -313,7 +345,7 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
                             >
                               <div className="flex items-center space-x-3">
                                 {isSelected ? (
-                                  <span className="w-2 h-2 rounded-full bg-terracotta shrink-0 animate-pulse" />
+                                  <span className="w-2 h-2 rounded-full bg-terracotta shrink-0" />
                                 ) : (
                                   <span className="w-2 h-2 rounded-full bg-transparent shrink-0" />
                                 )}
@@ -331,7 +363,7 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
                               />
                             </button>
                           ) : (
-                            <Link
+                            <MenuLink
                               href={category.href || '#'}
                               onClick={onClose}
                               onMouseEnter={() => setActiveCategoryId(category.id)}
@@ -350,7 +382,7 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
                                 </span>
                               </div>
                               <ChevronRight className="w-5 h-5 text-forest-deep/40 group-hover:text-terracotta group-hover:translate-x-1 transition-all duration-200 shrink-0 ml-4" />
-                            </Link>
+                            </MenuLink>
                           )}
                         </li>
                       );
@@ -361,7 +393,7 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
                 {/* Sub-links with left arrow indicator */}
                 <div className="mt-8 pt-6 border-t border-stone/20 flex flex-wrap gap-6 text-xs uppercase font-bold tracking-[0.18em]">
                   {subLinks.map((sub, index) => (
-                    <Link
+                    <MenuLink
                       key={index}
                       href={sub.href}
                       onClick={onClose}
@@ -369,7 +401,7 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
                     >
                       <span className="mr-1 text-sm font-light">‹</span>
                       <span>{sub.label}</span>
-                    </Link>
+                    </MenuLink>
                   ))}
                 </div>
               </div>
@@ -381,13 +413,13 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
                     {activeCategory.label}
                   </span>
                   {activeCategory.href && (
-                    <Link
+                    <MenuLink
                       href={activeCategory.href}
                       onClick={onClose}
-                      className="text-xs uppercase font-bold tracking-[0.18em] text-terracotta hover:underline"
+                      className="text-xs uppercase font-bold tracking-[0.18em] text-terracotta hover:underline min-h-[44px] inline-flex items-center"
                     >
                       {menu.viewPageLabel}
-                    </Link>
+                    </MenuLink>
                   )}
                 </div>
 
@@ -401,7 +433,7 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
 
                         return (
                           <li key={index}>
-                            <Link
+                            <MenuLink
                               href={subItem.href}
                               onClick={onClose}
                               className={cn(
@@ -415,7 +447,7 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
                                 {subItem.label}
                               </span>
                               <ChevronRight className="w-5 h-5 text-forest-deep/35 group-hover:text-terracotta group-hover:translate-x-1.5 transition-all duration-200 shrink-0" />
-                            </Link>
+                            </MenuLink>
                           </li>
                         );
                       })}
@@ -426,13 +458,13 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
                     <p className="font-serif text-xl mb-4">
                       {fillTemplate(menu.emptyCategoryText, { nama: activeCategory.label })}
                     </p>
-                    <Link
+                    <MenuLink
                       href={activeCategory.href || '#'}
                       onClick={onClose}
-                      className="inline-flex items-center text-xs uppercase font-bold tracking-[0.2em] text-forest-deep hover:text-terracotta border-b border-forest-deep pb-1 transition-colors"
+                      className="inline-flex items-center min-h-[44px] text-xs uppercase font-bold tracking-[0.2em] text-forest-deep hover:text-terracotta border-b border-forest-deep pb-1 transition-colors"
                     >
                       {menu.visitPageLabel}
-                    </Link>
+                    </MenuLink>
                   </div>
                 )}
               </div>
@@ -469,7 +501,7 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
                             {isExpanded && category.subItems && (
                               <div className="pl-4 pb-3 pt-1 space-y-1 bg-stone/5 rounded-md mb-2">
                                 {category.subItems.map((subItem, index) => (
-                                  <Link
+                                  <MenuLink
                                     key={index}
                                     href={subItem.href}
                                     onClick={onClose}
@@ -479,13 +511,13 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
                                       {subItem.label}
                                     </span>
                                     <ChevronRight className="w-4 h-4 text-forest-deep/30 shrink-0" />
-                                  </Link>
+                                  </MenuLink>
                                 ))}
                               </div>
                             )}
                           </div>
                         ) : (
-                          <Link
+                          <MenuLink
                             href={category.href || '#'}
                             onClick={onClose}
                             className="flex items-center justify-between py-3 text-forest-deep hover:text-terracotta transition-colors min-h-[48px] focus-visible:ring-2 focus-visible:ring-champagne focus-visible:outline-none"
@@ -494,7 +526,7 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
                               {category.label}
                             </span>
                             <ChevronRight className="w-5 h-5 text-forest-deep/40" />
-                          </Link>
+                          </MenuLink>
                         )}
                       </li>
                     );
@@ -505,7 +537,7 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
               {/* Sub-links mobile */}
               <div className="mt-8 pt-6 border-t border-stone/20 flex flex-wrap gap-4 text-xs uppercase font-bold tracking-[0.18em]">
                 {subLinks.map((sub, index) => (
-                  <Link
+                  <MenuLink
                     key={index}
                     href={sub.href}
                     onClick={onClose}
@@ -513,7 +545,7 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
                   >
                     <span className="mr-1 text-sm font-light">‹</span>
                     <span>{sub.label}</span>
-                  </Link>
+                  </MenuLink>
                 ))}
               </div>
             </div>
@@ -631,15 +663,15 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({
               {menu.properties.map((prop, index) => {
                 const IconComponent = PROPERTY_ICONS[prop.icon];
                 return (
-                  <Link
+                  <MenuLink
                     key={index}
-                    href={prop.href}
+                    href={resolveMenuHref(prop.href, site.bookingEngineUrl)}
                     onClick={onClose}
                     className="hover:text-champagne flex items-center space-x-2 transition-colors focus-visible:ring-2 focus-visible:ring-champagne focus-visible:outline-none rounded-sm min-h-[32px]"
                   >
                     <IconComponent className="w-3.5 h-3.5 text-champagne/80 shrink-0" />
                     <span>{prop.label}</span>
-                  </Link>
+                  </MenuLink>
                 );
               })}
             </div>

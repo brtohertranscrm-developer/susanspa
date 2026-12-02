@@ -14,7 +14,7 @@ export default function BallroomPageClient({ content }: { content: PageContent<t
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header />
 
       <PageHero hero={content.hero} compactOnMobile />
 

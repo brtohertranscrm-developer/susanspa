@@ -11,11 +11,10 @@ import { MenuOverlay } from './MenuOverlay';
 
 interface HeaderProps {
   rooms?: Room[];
-  onOpenReserve?: () => void;
   hideDesktopNav?: boolean;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onOpenReserve }) => {
+export const Header: React.FC<HeaderProps> = () => {
   const site = useSiteConfig();
   const { logos, header } = useLayoutContent();
   const [isScrolled, setIsScrolled] = useState(false);
@@ -46,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenReserve }) => {
           <div className="flex items-center justify-start">
             <button
               onClick={() => setIsMenuOpen(true)}
-              className="flex items-center space-x-3 text-ivory hover:text-white group transition-all duration-300 py-2"
+              className="flex items-center space-x-3 text-ivory hover:text-white group transition-all duration-300 py-2 min-h-[44px] min-w-[44px]"
               aria-label="Buka Menu Navigasi"
             >
               <div className="flex flex-col space-y-1.5 justify-center w-6">
@@ -76,22 +75,27 @@ export const Header: React.FC<HeaderProps> = ({ onOpenReserve }) => {
 
           {/* Right: Reserve CTA */}
           <div className="flex items-center justify-end">
-            <button
-              onClick={onOpenReserve}
-              className="border border-white/70 hover:border-white hover:bg-white/10 text-white px-4 sm:px-6 py-2 rounded-sm text-[10px] sm:text-xs font-medium uppercase tracking-[0.2em] transition-all duration-300 backdrop-blur-sm"
+            <a
+              href={site.bookingEngineUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                'border border-white/75 hover:border-white text-white px-4 sm:px-6 py-2 min-h-[44px] inline-flex items-center justify-center rounded-sm text-[10px] sm:text-xs font-medium uppercase tracking-[0.2em] transition-all duration-300',
+                isScrolled
+                  ? 'bg-transparent hover:bg-white/10'
+                  : 'bg-forest-deep/75 hover:bg-forest-deep'
+              )}
             >
               {header.reserveLabel}
-            </button>
+            </a>
           </div>
 
         </div>
       </header>
 
-      {/* Full-Screen Luxury Navigation Overlay (Nihi Sumba Style) */}
       <MenuOverlay
         isOpen={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
-        onOpenReserve={onOpenReserve}
       />
     </>
   );

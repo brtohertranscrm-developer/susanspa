@@ -14,24 +14,24 @@ import {
 } from 'lucide-react';
 import { Header } from '@/components/global/Header';
 import { Footer } from '@/components/global/Footer';
-import { ReservationModal } from '@/components/global/ReservationModal';
 import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
+import { useSiteConfig } from '@/components/global/SiteConfigProvider';
 import { formatCurrencyIdr } from '@/lib/utils';
 import { roomCapacity, roomCategoryLabel } from '@/lib/room-display';
 import type { Room } from '@/types';
 
 export default function RoomDetailClient({ room, rooms }: { room: Room; rooms: Room[] }) {
-  const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
+  const site = useSiteConfig();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header rooms={rooms} onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header rooms={rooms} />
 
       {/* Breadcrumb Navigation Bar */}
       <div className="pt-28 pb-4 bg-forest-deep text-ivory border-b border-champagne/20">
         <div className="max-w-wide mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs">
-          <Link href="/stay" className="inline-flex items-center space-x-2 text-champagne hover:text-champagne-light">
+          <Link href="/stay" className="inline-flex items-center space-x-2 text-champagne hover:text-champagne-light min-h-[44px]">
             <ArrowLeft className="w-4 h-4" />
             <span>Back to All Accommodations</span>
           </Link>
@@ -60,12 +60,14 @@ export default function RoomDetailClient({ room, rooms }: { room: Room; rooms: R
             <div className="font-serif text-3xl text-champagne font-bold">
               {room.startingPriceIdr != null && room.startingPriceIdr > 0 ? formatCurrencyIdr(room.startingPriceIdr) : 'Contact for rates'}
             </div>
-            <button
-              onClick={() => setIsReserveModalOpen(true)}
-              className="w-full bg-champagne hover:bg-champagne-light text-forest-deep font-semibold uppercase tracking-wider text-xs py-2.5 rounded-xl shadow-lg transition-colors flex items-center justify-center"
+            <a
+              href={site.bookingEngineUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep font-semibold uppercase tracking-wider text-xs py-2.5 px-5 rounded-xl shadow-lg transition-colors flex items-center justify-center"
             >
               <span>Inquire Stay Dates</span>
-            </button>
+            </a>
           </div>
         </div>
 
@@ -160,21 +162,23 @@ export default function RoomDetailClient({ room, rooms }: { room: Room; rooms: R
               </div>
 
               <div className="pt-4 border-t border-white/10 space-y-3">
-                <button
-                  onClick={() => setIsReserveModalOpen(true)}
-                  className="w-full bg-champagne hover:bg-champagne-light text-forest-deep py-3.5 rounded-full font-semibold uppercase tracking-wider text-xs shadow-lg transition-colors flex items-center justify-center space-x-2"
+                <a
+                  href={site.bookingEngineUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep py-3.5 px-5 rounded-full font-semibold uppercase tracking-wider text-xs shadow-lg transition-colors flex items-center justify-center space-x-2"
                 >
                   <Calendar className="w-4 h-4" />
                   <span>Reserve This Category</span>
-                </button>
+                </a>
 
                 <a
-                  href={`https://wa.me/6281228111111?text=${encodeURIComponent(
+                  href={`https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(
                     `Hello Susan Spa Resort, I would like to inquire about availability for ${room.name}.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full border border-champagne/40 text-ivory hover:bg-forest py-3 rounded-full font-medium uppercase tracking-wider text-xs transition-colors flex items-center justify-center space-x-2"
+                  className="w-full min-h-[44px] border border-champagne/40 text-ivory hover:bg-forest py-3 px-5 rounded-full font-medium uppercase tracking-wider text-xs transition-colors flex items-center justify-center space-x-2"
                 >
                   <span>Ask WhatsApp Concierge</span>
                 </a>
@@ -186,12 +190,6 @@ export default function RoomDetailClient({ room, rooms }: { room: Room; rooms: R
 
       <Footer />
       <WhatsAppCTA />
-      <ReservationModal
-        isOpen={isReserveModalOpen}
-        onClose={() => setIsReserveModalOpen(false)}
-        rooms={rooms}
-        preselectedRoomSlug={room.slug}
-      />
     </div>
   );
 }

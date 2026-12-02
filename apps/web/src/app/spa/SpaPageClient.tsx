@@ -15,7 +15,7 @@ export default function SpaPageClient({ treatments, content }: { treatments: Spa
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header />
 
       {/* Spa Hero */}
       <PageHero slot="spaHero" hero={content.hero} />

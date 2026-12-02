@@ -35,7 +35,7 @@ export default function WeddingDetailTemplate({ pkg }: WeddingDetailTemplateProp
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header />
 
       {/* Breadcrumb Navigation Bar */}
       <div className="pt-28 pb-4 bg-forest-deep text-ivory border-b border-champagne/20">

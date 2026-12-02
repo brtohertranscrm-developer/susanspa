@@ -215,7 +215,7 @@ export default function CustomPageClient({ page }: { page: CustomPage }) {
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header />
 
       {page.heroImage ? (
         <section className="relative min-h-[70svh] flex flex-col justify-center overflow-hidden bg-black">

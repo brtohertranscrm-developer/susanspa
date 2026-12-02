@@ -17,11 +17,9 @@ import {
 } from 'lucide-react';
 import { Header } from '@/components/global/Header';
 import { Footer } from '@/components/global/Footer';
-import { ReservationModal } from '@/components/global/ReservationModal';
 import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
 import { RoomCard } from '@/components/ui/RoomCard';
 import { roomCapacity, roomCategoryLabel } from '@/lib/room-display';
-import { getDefaultStayDates } from '@/lib/dates';
 import { useSiteConfig } from '@/components/global/SiteConfigProvider';
 import { useUiText } from '@/components/global/SiteContentProvider';
 import { fillTemplate } from '@susan/contracts/content';
@@ -35,12 +33,7 @@ interface RoomDetailTemplateProps {
 export default function RoomDetailTemplate({ room, rooms }: RoomDetailTemplateProps) {
   const site = useSiteConfig();
   const { roomDetail: text } = useUiText();
-  const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-
-  const defaults = getDefaultStayDates();
-  const [checkInDate, setCheckInDate] = useState(defaults.checkIn);
-  const [checkOutDate, setCheckOutDate] = useState(defaults.checkOut);
 
   // Related rooms (excluding current room)
   const relatedRooms = rooms
@@ -49,14 +42,14 @@ export default function RoomDetailTemplate({ room, rooms }: RoomDetailTemplatePr
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header rooms={rooms} onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header rooms={rooms} />
 
       {/* Breadcrumb Navigation Bar */}
       <div className="pt-28 pb-4 bg-forest-deep text-ivory border-b border-champagne/20">
         <div className="max-w-wide mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs">
           <Link
             href="/rooms"
-            className="inline-flex items-center space-x-2 text-champagne hover:text-champagne-light transition-colors"
+            className="inline-flex items-center space-x-2 text-champagne hover:text-champagne-light transition-colors min-h-[44px]"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{text.back}</span>
@@ -87,13 +80,15 @@ export default function RoomDetailTemplate({ room, rooms }: RoomDetailTemplatePr
             <span className="text-[10px] uppercase tracking-wider text-champagne block font-semibold">
               {text.availabilityEyebrow}
             </span>
-            <button
-              onClick={() => setIsReserveModalOpen(true)}
-              className="w-full bg-champagne hover:bg-champagne-light text-forest-deep font-bold uppercase tracking-wider text-xs py-3 px-6 rounded-full shadow-lg transition-colors flex items-center justify-center space-x-2"
+            <a
+              href={site.bookingEngineUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep font-bold uppercase tracking-wider text-xs py-3 px-6 rounded-full shadow-lg transition-colors flex items-center justify-center space-x-2"
             >
               <Calendar className="w-4 h-4" />
               <span>{text.reserveButton}</span>
-            </button>
+            </a>
           </div>
         </div>
 
@@ -205,7 +200,7 @@ export default function RoomDetailTemplate({ room, rooms }: RoomDetailTemplatePr
             </div>
           </div>
 
-          {/* Right Col: Availability Widget & Reservation CTA */}
+          {/* Right Col: Direct Booking Engine & WhatsApp CTA */}
           <div className="space-y-6">
             <div className="bg-forest-deep text-ivory p-8 rounded-3xl border border-champagne/30 space-y-6 shadow-xl sticky top-28">
               <div className="space-y-1">
@@ -215,44 +210,17 @@ export default function RoomDetailTemplate({ room, rooms }: RoomDetailTemplatePr
                 <h3 className="font-serif text-2xl text-ivory">{text.checkTitle}</h3>
               </div>
 
-              {/* Date Inputs */}
-              <div className="space-y-3 text-xs">
-                <div className="space-y-1">
-                  <label className="text-[10px] uppercase text-champagne/80 font-semibold block">
-                    {text.checkInLabel}
-                  </label>
-                  <input
-                    type="date"
-                    min={defaults.minimumDate}
-                    value={checkInDate}
-                    onChange={(e) => setCheckInDate(e.target.value)}
-                    className="w-full bg-forest border border-white/10 rounded-xl p-2.5 text-ivory text-xs focus:border-champagne focus:outline-none"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-[10px] uppercase text-champagne/80 font-semibold block">
-                    {text.checkOutLabel}
-                  </label>
-                  <input
-                    type="date"
-                    min={checkInDate || defaults.minimumDate}
-                    value={checkOutDate}
-                    onChange={(e) => setCheckOutDate(e.target.value)}
-                    className="w-full bg-forest border border-white/10 rounded-xl p-2.5 text-ivory text-xs focus:border-champagne focus:outline-none"
-                  />
-                </div>
-              </div>
-
               {/* Booking CTA Button */}
               <div className="pt-2 space-y-3">
-                <button
-                  onClick={() => setIsReserveModalOpen(true)}
-                  className="w-full bg-champagne hover:bg-champagne-light text-forest-deep py-3.5 rounded-full font-bold uppercase tracking-wider text-xs shadow-lg transition-colors flex items-center justify-center space-x-2"
+                <a
+                  href={site.bookingEngineUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full min-h-[44px] bg-champagne hover:bg-champagne-light text-forest-deep py-3.5 px-5 rounded-full font-bold uppercase tracking-wider text-xs shadow-lg transition-colors flex items-center justify-center space-x-2"
                 >
                   <Calendar className="w-4 h-4" />
                   <span>{text.checkButton}</span>
-                </button>
+                </a>
 
                 <a
                   href={`https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(
@@ -260,7 +228,7 @@ export default function RoomDetailTemplate({ room, rooms }: RoomDetailTemplatePr
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full border border-champagne/50 text-champagne hover:bg-forest py-3 rounded-full font-semibold uppercase tracking-wider text-xs transition-colors flex items-center justify-center space-x-2 text-center"
+                  className="w-full min-h-[44px] border border-champagne/50 text-champagne hover:bg-forest py-3 px-5 rounded-full font-semibold uppercase tracking-wider text-xs transition-colors flex items-center justify-center space-x-2 text-center"
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>{text.whatsappButton}</span>
@@ -293,7 +261,7 @@ export default function RoomDetailTemplate({ room, rooms }: RoomDetailTemplatePr
 
               <Link
                 href="/rooms"
-                className="text-xs uppercase tracking-wider text-forest-deep hover:text-champagne font-semibold flex items-center space-x-1"
+                className="text-xs uppercase tracking-wider text-forest-deep hover:text-champagne font-semibold flex items-center space-x-1 min-h-[44px]"
               >
                 <span>{text.viewAll}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -302,13 +270,7 @@ export default function RoomDetailTemplate({ room, rooms }: RoomDetailTemplatePr
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {relatedRooms.map((relRoom) => (
-                <RoomCard
-                  key={relRoom.id}
-                  room={relRoom}
-                  onInquire={() => {
-                    setIsReserveModalOpen(true);
-                  }}
-                />
+                <RoomCard key={relRoom.id} room={relRoom} />
               ))}
             </div>
           </div>
@@ -317,14 +279,6 @@ export default function RoomDetailTemplate({ room, rooms }: RoomDetailTemplatePr
 
       <Footer />
       <WhatsAppCTA />
-      <ReservationModal
-        isOpen={isReserveModalOpen}
-        onClose={() => setIsReserveModalOpen(false)}
-        rooms={rooms}
-        preselectedRoomSlug={room.slug}
-        initialCheckIn={checkInDate}
-        initialCheckOut={checkOutDate}
-      />
     </div>
   );
 }

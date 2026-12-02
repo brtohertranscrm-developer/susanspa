@@ -16,7 +16,7 @@ export default function OffersPageClient({ offers, content }: { offers: Offer[];
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header />
 
       <PageHero slot="offersHero" hero={content.hero} />
 

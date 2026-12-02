@@ -15,7 +15,7 @@ export default function ExperiencesPageClient({ experiences, content }: { experi
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header />
 
       <PageHero slot="experiencesHero" hero={content.hero} />
 

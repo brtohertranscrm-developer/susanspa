@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Compass, Heart, Leaf, Mountain } from 'lucide-react';
 import type { aboutPage, PageContent } from '@susan/contracts/content';
 import { Header } from '@/components/global/Header';
 import { PageHero } from '@/components/global/PageHero';
 import { Footer } from '@/components/global/Footer';
-import { ReservationModal } from '@/components/global/ReservationModal';
 import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
 import { useSiteConfig } from '@/components/global/SiteConfigProvider';
 
@@ -15,11 +14,10 @@ const PILLAR_ICONS = { compass: Compass, heart: Heart, leaf: Leaf, mountain: Mou
 
 export default function AboutPageClient({ content }: { content: PageContent<typeof aboutPage> }) {
   const site = useSiteConfig();
-  const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header />
 
       <PageHero slot="aboutHero" hero={content.hero} />
 
@@ -49,7 +47,6 @@ export default function AboutPageClient({ content }: { content: PageContent<type
 
       <Footer />
       <WhatsAppCTA />
-      <ReservationModal isOpen={isReserveModalOpen} onClose={() => setIsReserveModalOpen(false)} />
     </div>
   );
 }

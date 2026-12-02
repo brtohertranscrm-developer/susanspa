@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { Header } from '@/components/global/Header';
 import { Footer } from '@/components/global/Footer';
-import { ReservationModal } from '@/components/global/ReservationModal';
 import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
 import { fillTemplate } from '@susan/contracts/content';
 import { useUiText } from '@/components/global/SiteContentProvider';
@@ -15,7 +14,6 @@ import { RichText } from '@/components/ui/RichText';
 
 export default function JournalDetailClient({ article }: { article: JournalArticle | null }) {
   const { journalDetail: text } = useUiText();
-  const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
 
   if (!article) {
     return (
@@ -34,7 +32,7 @@ export default function JournalDetailClient({ article }: { article: JournalArtic
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header />
 
       <div className="pt-28 pb-4 bg-forest-deep text-ivory border-b border-champagne/20">
         <div className="max-w-4xl mx-auto px-4 flex items-center justify-between text-xs">
@@ -77,7 +75,6 @@ export default function JournalDetailClient({ article }: { article: JournalArtic
 
       <Footer />
       <WhatsAppCTA />
-      <ReservationModal isOpen={isReserveModalOpen} onClose={() => setIsReserveModalOpen(false)} />
     </div>
   );
 }

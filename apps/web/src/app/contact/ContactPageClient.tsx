@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { Phone, Mail, MessageCircle, Send, CheckCircle2, MapPin, Navigation } from 'lucide-react';
 import { Header } from '@/components/global/Header';
 import { Footer } from '@/components/global/Footer';
-import { ReservationModal } from '@/components/global/ReservationModal';
 import { WhatsAppCTA } from '@/components/global/WhatsAppCTA';
 import { submitInquiry } from '@/lib/inquiries';
 import { useSiteConfig } from '@/components/global/SiteConfigProvider';
@@ -13,7 +12,6 @@ import type { contactPage, PageContent } from '@susan/contracts/content';
 export default function ContactPageClient({ content }: { content: PageContent<typeof contactPage> }) {
   const site = useSiteConfig();
   const labels = content.formLabels;
-  const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -42,7 +40,7 @@ export default function ContactPageClient({ content }: { content: PageContent<ty
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal font-sans">
-      <Header onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <Header />
 
       {/* Hero Header */}
       <section className="pt-36 pb-20 bg-forest-deep text-ivory text-center">
@@ -313,10 +311,6 @@ export default function ContactPageClient({ content }: { content: PageContent<ty
 
       <Footer />
       <WhatsAppCTA />
-      <ReservationModal
-        isOpen={isReserveModalOpen}
-        onClose={() => setIsReserveModalOpen(false)}
-      />
     </div>
   );
 }
